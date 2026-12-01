@@ -19,12 +19,25 @@ if (configEl && boxes.length) {
   };
   const LEFT = `amen-left:${slug}`;
   const REWARD = `amen-reward:${slug}`;
+  const TIME = `amen-time:${slug}`; // when this post was last clicked
+  // progress (countdown, or a finished Amen) is forgotten this long after the last click; 0 = never
+  const EXPIRE = Math.max(0, cfg.resetMinutes ?? 3) * 60_000;
+  const expired = (s) => EXPIRE > 0 && !(Date.now() - Number(store.get(`amen-time:${s}`) || 0) < EXPIRE);
 
+  if (store.get(LEFT) !== null && expired(slug)) [LEFT, REWARD, TIME].forEach(store.del);
   const saved = Number(store.get(LEFT));
   // a saved countdown larger than the current setting (admin lowered it) is capped
   let left = store.get(LEFT) !== null && saved >= 0 ? Math.min(saved, CLICKS) : CLICKS;
 
   const paint = () => buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(left === 0)));
+  // if the visitor stays on the page past the reset time, the button becomes clickable again
+  let resetTimer;
+  const scheduleReset = () => {
+    clearTimeout(resetTimer);
+    if (!EXPIRE || store.get(TIME) === null) return;
+    const wait = Number(store.get(TIME)) + EXPIRE - Date.now();
+    resetTimer = setTimeout(() => { [LEFT, REWARD, TIME].forEach(store.del); left = CLICKS; paint(); }, Math.max(0, wait));
+  };
   const burst = (btn) => {
     if (reduced) return;
     for (let i = 0; i < 12; i++) {
@@ -78,18 +91,21 @@ if (configEl && boxes.length) {
       .replaceAll('{reference}', cfg.reference)
       .replaceAll('{url}', url);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    const fresh = cfg.next.filter((s) => store.get(`amen-left:${s}`) !== '0');
+    const fresh = cfg.next.filter((s) => store.get(`amen-left:${s}`) !== '0' || expired(s));
     const pool = fresh.length ? fresh : cfg.next;
     if (pool.length) location.href = `/moments/${pool[Math.floor(Math.random() * pool.length)]}/`;
   });
 
   paint();
+  scheduleReset();
   if (left === 0 && store.get(REWARD)) showReward();
 
   buttons.forEach((btn) => btn.addEventListener('click', () => {
     if (left === 0) return;
     left -= 1;
     store.set(LEFT, String(left));
+    store.set(TIME, String(Date.now()));
+    scheduleReset();
     let save;
     if (left === 0) {
       store.set(REWARD, '1'); // the tab that stays on our site shows the video

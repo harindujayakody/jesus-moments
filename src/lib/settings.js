@@ -3,6 +3,7 @@ export const DEFAULTS = {
   button_text: 'Click *Amen* for Good News ✝️❤️', // *word* shows bold
   clicks: '3', // Amen clicks before the reward popup
   redirect_url: 'https://google.com', // where the old tab goes on each click
+  reset_minutes: '3', // a visitor's Amen progress on a post is forgotten this long after their last click
   popup_title: 'Amen 🙏',
   popup_text: 'Thank you for praying with us. Here is a moment for you.',
   default_video: '', // YouTube link used when a post has none
@@ -17,6 +18,7 @@ export const LABELS = {
   button_text: ['Amen button text', 'Wrap a word in *stars* to make it bold.'],
   clicks: ['Clicks before the popup', 'Each click also opens the redirect link.'],
   redirect_url: ['Redirect link', 'Where the old tab goes on every Amen click.'],
+  reset_minutes: ['Reset after (minutes)', 'After this long, a visitor can Amen the same post again. 0 = never.'],
   popup_title: ['Popup title', ''],
   popup_text: ['Popup text', ''],
   default_video: ['Default video (YouTube link)', 'Used when a post has no video of its own.'],
@@ -28,7 +30,7 @@ export const LABELS = {
 
 // how /admin groups the settings; "half" fields sit two to a row on wide screens
 export const GROUPS = [
-  { title: 'Amen button', help: 'The button on every post.', keys: ['button_text', 'clicks', 'redirect_url'], half: ['clicks'] },
+  { title: 'Amen button', help: 'The button on every post.', keys: ['button_text', 'clicks', 'reset_minutes', 'redirect_url'], half: ['clicks', 'reset_minutes'] },
   { title: 'Reward popup', help: 'Shown after the last Amen click.', keys: ['popup_title', 'popup_text', 'default_video'], half: [] },
   { title: 'WhatsApp share', help: 'Shown with the video in the popup.', keys: ['share_title', 'share_text', 'share_button_text', 'share_message'], half: [] },
 ];
@@ -49,6 +51,8 @@ export function cleanSettings(form) {
   }
   const clicks = Number(values.clicks);
   if (!Number.isInteger(clicks) || clicks < 1 || clicks > 20) return { error: 'Clicks must be a whole number from 1 to 20.' };
+  const mins = Number(values.reset_minutes);
+  if (!Number.isInteger(mins) || mins < 0 || mins > 10080) return { error: 'Reset time must be a whole number of minutes (0 to 10080).' };
   if (!/^https?:\/\//i.test(values.redirect_url)) return { error: 'Redirect link must start with https:// or http://' };
   if (values.default_video && !youtubeId(values.default_video)) return { error: 'Default video must be a YouTube link.' };
   if (!values.button_text) return { error: 'Amen button text cannot be empty.' };

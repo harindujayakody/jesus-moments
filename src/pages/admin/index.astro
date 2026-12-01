@@ -300,9 +300,9 @@ Astro.response.headers.set('cache-control', 'no-store');
                           {TEXTAREAS.includes(key)
                             ? <textarea name={key} rows={key === 'share_message' ? 7 : 2}>{field(key)}</textarea>
                             : <input name={key} value={field(key)}
-                                type={key === 'clicks' ? 'number' : key === 'redirect_url' || key === 'default_video' ? 'url' : 'text'}
-                                min={key === 'clicks' ? 1 : undefined}
-                                max={key === 'clicks' ? 20 : undefined} />}
+                                type={key === 'clicks' || key === 'reset_minutes' ? 'number' : key === 'redirect_url' || key === 'default_video' ? 'url' : 'text'}
+                                min={key === 'clicks' ? 1 : key === 'reset_minutes' ? 0 : undefined}
+                                max={key === 'clicks' ? 20 : key === 'reset_minutes' ? 10080 : undefined} />}
                         </label>
                       ))}
                     </div>

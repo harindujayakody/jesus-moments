@@ -80,6 +80,9 @@ test('settings validation', () => {
   assert.match(cleanSettings(form({ redirect_url: 'javascript:alert(1)' })).error, /Redirect/);
   assert.match(cleanSettings(form({ default_video: 'https://vimeo.com/1' })).error, /YouTube/);
   assert.match(cleanSettings(form({ button_text: ' ' })).error, /empty/);
+  assert.ok(cleanSettings(form({ reset_minutes: '0' })).values); // 0 = never reset
+  assert.match(cleanSettings(form({ reset_minutes: '-1' })).error, /Reset/);
+  assert.match(cleanSettings(form({ reset_minutes: '1.5' })).error, /Reset/);
 });
 
 test('youtube ids and slugs', () => {
