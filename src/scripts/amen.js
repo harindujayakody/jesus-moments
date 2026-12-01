@@ -57,7 +57,17 @@ if (configEl && boxes.length) {
     }
     dialog.showModal();
   };
-  // no close button and no closing on outside clicks; Esc still closes it for keyboard users
+  // small × (and Esc) close it with an exit animation; outside clicks don't close it
+  const closeReward = () => {
+    if (!dialog.open || dialog.classList.contains('closing')) return;
+    if (reduced) return dialog.close();
+    dialog.classList.add('closing');
+    // a timer, not animationend: that event doesn't reliably reach the dialog, which would leave an invisible modal blocking the page
+    setTimeout(() => { dialog.close(); dialog.classList.remove('closing'); }, 320); // = the reward-out animation
+
+  };
+  dialog.querySelector('[data-close]').addEventListener('click', closeReward);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeReward(); }); // Esc
   dialog.addEventListener('close', () => holder.replaceChildren()); // stop the video
 
   // share to WhatsApp, then open a new post (one this visitor hasn't finished yet, if any)
