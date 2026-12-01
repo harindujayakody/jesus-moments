@@ -45,9 +45,18 @@ npm run deploy     # build, apply D1 migrations, deploy the Worker
 
 Or connect this repo in Cloudflare Workers Builds with build command `npm run build` and deploy command `npx wrangler d1 migrations apply jesus-moments --remote && npx wrangler deploy`.
 
-## Reactions API (Amen / Thank you God)
+## Amen button
+
+On each post the button reads "Click 3 Amen🙏" and counts down. Every click opens a copy of the post in a new tab and sends the old tab to `REDIRECT_URL`; the last click counts one Amen and shows the reward video. Set both at the top of `src/scripts/amen.js`:
+
+```js
+const REDIRECT_URL = 'https://google.com';
+const REWARD_VIDEO = ''; // YouTube link or '/reward.mp4' in public/; empty = placeholder
+```
+
+## Reactions API
 
 - `GET /api/react?slug=<slug>` → `{ amen, thanks }`
 - `POST /api/react` with `{ "slug": "<slug>", "type": "amen" | "thanks" }` → `{ slug, type, count }` (404 if the post does not exist)
 
-The buttons are only on the single post page. One tap per visitor per button is remembered in the browser (localStorage), not enforced on the server.
+The front end only uses `amen` now; `thanks` is still accepted by the API. The countdown is remembered in the browser (localStorage), not enforced on the server.

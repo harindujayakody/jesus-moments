@@ -1,15 +1,18 @@
 ---
 import '../styles/global.css';
+// preload the fonts the first screen uses, so text doesn't jump when they arrive
+import jost600 from '@fontsource/jost/files/jost-latin-600-normal.woff2?url';
+import poppins400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import poppins600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
+// native-app feel: fetch pages on hover/touch start so they open instantly (Chrome, Edge)
+const speculation = JSON.stringify({
+  prefetch: [{ where: { href_matches: '/*' }, eagerness: 'eager' }],
+  prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/api/*' } }] }, eagerness: 'moderate' }],
+});
 
-interface Props { title?: string; description?: string; tab?: 'all' | 'sayings' | 'prayers' | 'john' }
-const { title, description = 'Sayings of Jesus and prayers. Read one, say Amen.', tab } = Astro.props;
+interface Props { title?: string; description?: string }
+const { title, description = 'Sayings of Jesus and prayers. Read one, say Amen.' } = Astro.props;
 const pageTitle = title ? `${title} · Jesus Moments` : 'Jesus Moments';
-const tabs = [
-  { id: 'all', label: 'All', href: '/' },
-  { id: 'sayings', label: 'Sayings', href: '/sayings/' },
-  { id: 'prayers', label: 'Prayers', href: '/prayers/' },
-  { id: 'john', label: 'John', href: '/john/' },
-];
 ---
 <!doctype html>
 <html lang="en">
@@ -22,6 +25,8 @@ const tabs = [
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#f6efe6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {[jost600, poppins400, poppins600].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <script type="speculationrules" is:inline set:html={speculation} />
     <script is:inline>
       // js: images start hidden behind a skeleton and fade in on load (no-JS visitors just see them)
       document.documentElement.classList.add('js');
@@ -36,9 +41,6 @@ const tabs = [
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>
           Jesus Moments
         </a>
-        <nav class="tabs" aria-label="Browse">
-          {tabs.map((t) => <a href={t.href} aria-current={tab === t.id ? 'page' : undefined}>{t.label}</a>)}
-        </nav>
       </div>
     </header>
     <main><slot /></main>

@@ -1,23 +1,35 @@
-// Amen / Thank you God buttons on the single post page (one row above the image, one below).
-// On the first tap, a copy of this page opens in a new tab and this tab goes to REDIRECT_URL.
+// Countdown Amen button on the single post page (one above the image, one below, kept in sync).
+// Each click: the countdown drops (3 → 2 → 1), a copy of this page opens in a new tab and this
+// tab goes to REDIRECT_URL. The last click counts one Amen and the new tab opens the reward video.
 const REDIRECT_URL = 'https://google.com';
+// YouTube link or a file in /public (e.g. '/reward.mp4'); empty shows a placeholder
+const REWARD_VIDEO = '';
+const CLICKS = 3;
+
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
 if (boxes.length) {
   const slug = boxes[0].dataset.reactions;
-  const buttons = boxes.flatMap((b) => [...b.querySelectorAll('[data-type]')]);
-  const errors = boxes.map((b) => b.querySelector('.react-error'));
-  const ofType = (type) => buttons.filter((b) => b.dataset.type === type);
+  const buttons = boxes.map((b) => b.querySelector('[data-type="amen"]'));
   const fmt = new Intl.NumberFormat();
-  const key = (type) => `${type}:${slug}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    del: (k) => { try { localStorage.removeItem(k); } catch {} },
+  };
+  const LEFT = `amen-left:${slug}`;
+  const REWARD = `amen-reward:${slug}`;
 
-  const said = (type) => { try { return localStorage.getItem(key(type)) === '1'; } catch { return false; } };
-  const remember = (type, on) => { try { on ? localStorage.setItem(key(type), '1') : localStorage.removeItem(key(type)); } catch {} };
-  const paint = (type, count, done) => ofType(type).forEach((btn) => {
-    btn.querySelector('.count').textContent = count > 0 ? fmt.format(count) : '';
-    btn.setAttribute('aria-pressed', String(done));
-    btn.dataset.n = count;
+  const saved = Number(store.get(LEFT));
+  let left = store.get(LEFT) !== null && saved >= 0 && saved <= CLICKS ? saved : CLICKS;
+  let count = 0;
+
+  const paint = () => buttons.forEach((btn) => {
+    btn.querySelector('.label').textContent = left > 0 ? `Click ${left} Amen🙏` : 'Amen🙏';
+    btn.querySelector('.count').textContent = left === 0 && count > 0 ? fmt.format(count) : '';
+    btn.setAttribute('aria-pressed', String(left === 0));
+    btn.setAttribute('aria-label', left > 0 ? `Say Amen: ${left} ${left === 1 ? 'click' : 'clicks'} left` : `Amen said, ${count} in total`);
   });
   const burst = (btn) => {
     if (reduced) return;
@@ -31,48 +43,67 @@ if (boxes.length) {
     }
   };
 
-  ['amen', 'thanks'].forEach((t) => paint(t, 0, said(t)));
+  // ---------- reward popup ----------
+  const dialog = document.getElementById('reward');
+  const holder = dialog?.querySelector('[data-video]');
+  const showReward = () => {
+    store.del(REWARD);
+    if (!dialog) return;
+    const yt = REWARD_VIDEO.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    if (yt) {
+      holder.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0" title="Reward video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (REWARD_VIDEO) {
+      const v = Object.assign(document.createElement('video'), { src: REWARD_VIDEO, controls: true, autoplay: true, playsInline: true });
+      holder.replaceChildren(v);
+    } else {
+      holder.innerHTML = '<p class="reward-placeholder">Your reward video will play here.</p>';
+    }
+    dialog.showModal();
+  };
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // backdrop click
+  dialog?.addEventListener('close', () => holder.replaceChildren()); // stop the video
+
+  paint();
+  if (left === 0 && store.get(REWARD)) showReward();
   fetch(`/api/react?slug=${encodeURIComponent(slug)}`)
     .then((r) => (r.ok ? r.json() : {}))
-    .then((counts) => ['amen', 'thanks'].forEach((t) => paint(t, counts[t] || 0, said(t))))
+    .then((c) => { count = c.amen || 0; paint(); })
     .catch(() => {})
-    .finally(() => boxes.forEach((b) => b.classList.remove('loading'))); // end the count skeleton
+    .finally(() => boxes.forEach((b) => b.classList.remove('loading')));
 
-  buttons.forEach((btn) => btn.addEventListener('click', async () => {
-    if (btn.getAttribute('aria-pressed') === 'true') return;
-    const type = btn.dataset.type;
-    const before = Number(btn.dataset.n) || 0;
-
-    // optimistic: celebrate immediately, roll back if the server refuses
-    paint(type, before + 1, true);
-    ofType(type).forEach((b) => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
+  buttons.forEach((btn) => btn.addEventListener('click', () => {
+    if (left === 0) return;
+    left -= 1;
+    store.set(LEFT, String(left));
+    let save;
+    if (left === 0) {
+      count += 1;
+      store.set(REWARD, '1'); // the tab that stays on our site shows the video
+      // keepalive lets the count save even though this tab is navigating away
+      save = fetch('/api/react', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug, type: 'amen' }),
+        keepalive: true,
+      });
+    }
+    paint();
+    buttons.forEach((b) => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
     burst(btn);
-    remember(type, true);
-    errors.forEach((e) => (e.textContent = ''));
 
     // tab-under: must run synchronously inside the click, or the browser blocks the new tab.
     // If the new tab is blocked (common in in-app browsers), stay here so the visitor keeps the site.
-    const copy = window.open(location.href, '_blank');
-    const leaving = Boolean(copy);
+    if (window.open(location.href, '_blank')) { location.href = REDIRECT_URL; return; }
 
-    try {
-      // keepalive lets the count save even though this tab is navigating away
-      const req = fetch('/api/react', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ slug, type }),
-        keepalive: true,
-      });
-      if (leaving) { location.href = REDIRECT_URL; return; }
-      const res = await req;
-      if (!res.ok) throw new Error();
-      paint(type, (await res.json()).count, true);
-    } catch {
-      remember(type, false);
-      paint(type, before, false);
-      // show the message only under the row that was tapped
-      btn.closest('[data-reactions]').querySelector('.react-error').textContent =
-        'That didn’t go through. Check your connection and try again.';
+    if (save) {
+      save.then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((r) => { count = r.count; paint(); })
+        .catch(() => {
+          left = 1; count -= 1; store.set(LEFT, '1'); store.del(REWARD); paint();
+          btn.closest('[data-reactions]').querySelector('.react-error').textContent =
+            'Your Amen didn’t go through. Check your connection and try again.';
+        });
+      if (left === 0) showReward();
     }
   }));
 }
