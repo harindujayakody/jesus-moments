@@ -137,9 +137,9 @@ main { flex: 1; padding-bottom: var(--s7); }
 }
 .empty { color: var(--ink-soft); }
 
-/* ---------- Amen (red) and WhatsApp (green) buttons ---------- */
-/* each button sets its colour as --btn / --btn-press / --btn-rgb (for the glow) */
-.reactions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+/* ---------- Amen (blue, red) and WhatsApp (green) buttons ---------- */
+/* each button sets its colour as --btn / --btn-press / --btn-rgb; all three share one size */
+.reactions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .react {
   --btn: #c8202f; --btn-press: #a51826; --btn-rgb: 200 32 47; /* red (default), white text 5.6:1 */
   appearance: none;
@@ -148,13 +148,14 @@ main { flex: 1; padding-bottom: var(--s7); }
   cursor: pointer;
   font: 400 17px/1.15 var(--text); /* only the *word* in the label is bold */
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: min(100%, 420px);
   min-height: 56px;
-  min-width: 260px;
-  padding: 12px 32px;
+  padding: 12px 24px;
   border-radius: 999px;
   background: var(--btn);
   color: #fff;
   text-align: center;
+  box-shadow: 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6);
   transition: transform 0.35s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .react.green { --btn: #128a44; --btn-press: #0d6e36; --btn-rgb: 18 138 68; } /* green, white text 4.6:1 */
@@ -165,13 +166,41 @@ main { flex: 1; padding-bottom: var(--s7); }
 .react:active { transform: scale(0.94); }
 .react .tick { display: none; }
 .react strong { font-weight: 700; }
-/* done: no longer an action, so it loses its colour */
+/* done: no longer an action, so it loses its colour and its effect */
 .react[aria-pressed='true'],
-.react[aria-pressed='true']:hover { background: var(--ground); border-color: var(--ground); color: var(--ink); cursor: default; }
+.react[aria-pressed='true']:hover { background: var(--ground); border-color: var(--ground); color: var(--ink); cursor: default; box-shadow: none; animation: none; }
+.react[aria-pressed='true']::after { display: none; }
 .react[aria-pressed='true'] .tick { display: block; animation: tick 0.5s var(--ease); }
-.react.bump { animation: pop 0.6s var(--ease); }
+.react.bump { animation: pop 0.6s var(--ease) !important; } /* the tap pop wins over the idle effect */
 @keyframes pop { 30% { transform: scale(1.08); } }
 @keyframes tick { from { transform: scale(0) rotate(-30deg); } }
+
+/* one highlight per button, so each reads differently */
+/* blue: a light sheen sweeps across every few seconds */
+.react.blue::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.5) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%;
+  animation: sheen 3.4s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 40% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+/* red: a heartbeat, two soft beats then rest */
+.react.red { animation: heartbeat 1.8s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%, 45%, 100% { transform: scale(1); box-shadow: 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6); }
+  12% { transform: scale(1.04); box-shadow: 0 10px 28px -6px rgb(var(--btn-rgb) / 0.75); }
+  24% { transform: scale(1); }
+  34% { transform: scale(1.035); box-shadow: 0 10px 28px -6px rgb(var(--btn-rgb) / 0.7); }
+}
+/* green: a ripple ring, and the WhatsApp logo gives a little nudge */
+.react.green { animation: ripple 2.4s ease-out infinite; }
+@keyframes ripple {
+  0% { box-shadow: 0 0 0 0 rgb(var(--btn-rgb) / 0.5), 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6); }
+  70%, 100% { box-shadow: 0 0 0 16px rgb(var(--btn-rgb) / 0), 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6); }
+}
+.react.green .wa-icon { animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -14deg; } 84% { rotate: 12deg; } 92% { rotate: -6deg; } }
+
 /* burst of light around the button on tap */
 .spark {
   position: absolute; left: 50%; top: 50%;
@@ -185,30 +214,21 @@ main { flex: 1; padding-bottom: var(--s7); }
   from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
   to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.3); opacity: 0; }
 }
-.react-error { color: var(--error); font-size: 14px; flex-basis: 100%; text-align: center; }
+.react-error { color: var(--error); font-size: 14px; text-align: center; }
 .react-error:empty { display: none; }
-/* highlight: a soft ring breathes out of each button until it is tapped; the pair alternates */
-.react:not([aria-pressed='true']) { box-shadow: 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6); animation: glow 2.6s ease-out infinite; }
-.react.wa { animation-delay: 1.3s; }
-@keyframes glow {
-  0% { box-shadow: 0 0 0 0 rgb(var(--btn-rgb) / 0.45), 0 8px 20px -8px rgb(var(--btn-rgb) / 0.5); }
-  70%, 100% { box-shadow: 0 0 0 14px rgb(var(--btn-rgb) / 0), 0 8px 20px -8px rgb(var(--btn-rgb) / 0.5); }
-}
-/* bottom row: Amen + WhatsApp side by side, equal width */
-.reactions.pair { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 720px; justify-self: center; align-self: center; }
-.reactions.pair .react { min-width: 0; padding: 12px 18px; }
 
 /* ---------- single post ---------- */
 .back { font: 500 15px/1 var(--display); text-decoration: none; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s4); }
 .back:hover { color: var(--ink); }
 .post { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s4); }
 .post h1 { font: 600 clamp(32px, 4.5vw, 48px)/1.1 var(--display); letter-spacing: -0.02em; text-align: center; }
-/* desktop: size the 16:9 image to the screen height so both Amen buttons stay in the first view */
+/* desktop: size the 16:9 image to the screen height so all three buttons stay in the first view */
 @media (min-width: 761px) {
-  .post .post-hero,
-  .post .reactions.pair { width: min(100%, max(420px, calc((100svh - 430px) * 16 / 9))); align-self: center; } /* pair lines up with the image */
+  .post .post-hero { width: min(100%, max(320px, calc((100svh - 500px) * 16 / 9))); align-self: center; }
 }
+/* the image is also an Amen button */
 .post-hero {
+  appearance: none; border: 0; padding: 0; margin: 0; width: 100%; font: inherit; color: inherit; cursor: pointer; display: block;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius);
   overflow: hidden;
@@ -218,7 +238,10 @@ main { flex: 1; padding-bottom: var(--s7); }
 /* shown only when a post has no photo yet */
 .post-hero-empty { display: grid; place-items: center; color: #dccbb5; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: settle 1.6s var(--ease) both; }
+.post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: settle 1.6s var(--ease) both; transition: scale 0.6s var(--ease); }
+.post-hero:hover img { scale: 1.03; }
+.post-hero:active { scale: 0.99; }
+.post-hero:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
 @keyframes reveal { from { clip-path: inset(8% 4% round var(--radius)); opacity: 0; } to { clip-path: inset(0 round var(--radius)); opacity: 1; } }
 @keyframes settle { from { transform: scale(1.08); } }
 .prose { max-width: 65ch; color: var(--ink); }
@@ -234,14 +257,10 @@ main { flex: 1; padding-bottom: var(--s7); }
   .card { padding: var(--s3); }
   .tile { border-radius: 16px; }
   .tile-quote { -webkit-line-clamp: 7; font-size: 15px; }
-  /* two equal buttons side by side, never wrapping */
-  .reactions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .react { font-size: 16px; padding: 12px 18px; white-space: nowrap; min-height: 52px; min-width: 0; }
-  /* bottom pair on phones: two equal halves, text may wrap to two lines */
-  .reactions.pair { gap: 8px; }
-  .reactions.pair .react { white-space: normal; font-size: 15px; line-height: 1.25; padding: 10px 12px; min-height: 52px; gap: 6px; }
+  /* phones: full-width buttons, one size */
+  .reactions { gap: 8px; }
+  .react { width: 100%; font-size: 16px; padding: 10px 16px; white-space: nowrap; min-height: 50px; }
   .react[aria-pressed='true'] .tick { display: none; }
-  .react-error { grid-column: 1 / -1; }
   .head { padding-block: var(--s5) var(--s4); }
   /* post page: keep the quote and buttons close to the first screen */
   .bar { padding-block: 12px; }

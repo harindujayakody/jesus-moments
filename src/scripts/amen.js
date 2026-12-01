@@ -1,4 +1,4 @@
-// Amen buttons on the single post page (one above the image, one in the bottom row, kept in sync).
+// Amen buttons on the single post page (one above the image, one below, kept in sync; tapping the image counts too).
 // Settings come from /admin via the #amen-config JSON on the page.
 // Each click before the last: a copy of this page opens in a new tab and this tab goes to redirectUrl.
 // The last click: counts one Amen, opens WhatsApp with the share message, and this tab opens another post.
@@ -11,6 +11,8 @@ if (configEl && boxes.length) {
   const CLICKS = Math.max(1, cfg.clicks || 2);
   const slug = boxes[0].dataset.reactions;
   const buttons = boxes.map((b) => b.querySelector('[data-type="amen"]'));
+  // everything that counts as an Amen click: the buttons plus the hero image
+  const triggers = [...buttons, ...document.querySelectorAll('[data-amen-trigger]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -69,7 +71,7 @@ if (configEl && boxes.length) {
   paint();
   scheduleReset();
 
-  buttons.forEach((btn) => btn.addEventListener('click', () => {
+  triggers.forEach((btn) => btn.addEventListener('click', () => {
     if (left === 0) return;
     left -= 1;
     store.set(LEFT, String(left));

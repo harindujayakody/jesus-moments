@@ -42,20 +42,15 @@ const config = JSON.stringify({
       <article class="post span-8 start-3">
         <h1>{post.title}</h1>
         <Reactions slug={post.slug} text={settings.button_text} tone="blue" />
-        {hero
-          ? (
-            <div class="post-hero" style={`view-transition-name: m-${post.slug}`}>
-              {/* the photo carries the words, so its alt text is the saying itself */}
-              <img src={hero} alt={post.quote} width="1600" height="900" fetchpriority="high" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
-            </div>
-          )
-          : (
-            /* no photo yet: keep the 16:9 image space; the words stay available to screen readers */
-            <div class="post-hero post-hero-empty" style={`view-transition-name: m-${post.slug}`}>
-              <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>
-              <p class="sr-only">{post.quote}</p>
-            </div>
-          )}
+        {/* the image is also an Amen button (same clicks, redirect and WhatsApp share);
+            its label is the saying (the photo carries the words) plus the button text */}
+        <button type="button" class:list={['post-hero', { 'post-hero-empty': !hero }]} data-amen-trigger
+          aria-label={`${post.quote} ${settings.button_text.replace(/\*/g, '')}`}
+          style={`view-transition-name: m-${post.slug}`}>
+          {hero
+            ? <img src={hero} alt="" width="1600" height="900" fetchpriority="high" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+            : <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>}
+        </button>
         <Reactions slug={post.slug} text={settings.bottom_button_text} tone="red" whatsapp={settings.whatsapp_button_text} />
       </article>
     </div>
