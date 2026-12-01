@@ -1,20 +1,18 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { media } from '../lib/posts.js';
 
-interface Props { post: CollectionEntry<'posts'> }
+interface Props { post: { slug: string; title: string; quote: string; card_key: string | null } }
 const { post } = Astro.props;
-const { reference, quote } = post.data;
-const image = post.data.cardImage ?? post.data.heroImage;
+const image = media(post.card_key);
 ---
-<a class="tile" href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`} style={`view-transition-name: m-${post.id}`}>
+<a class="tile" href={`/moments/${post.slug}/`} aria-label={`${post.title}: ${post.quote}`} style={`view-transition-name: m-${post.slug}`}>
   {image
-    ? <Image src={image} alt="" width={600} height={900} fit="cover" loading="lazy" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+    ? <img src={image} alt="" width="900" height="1350" loading="lazy" decoding="async" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
     : (
       /* until a photo is added, the tile shows the words instead */
       <span class="tile-fallback" aria-hidden="true">
-        <span class="tile-ref">{reference}</span>
-        <span class="tile-quote">“{quote}”</span>
+        <span class="tile-ref">{post.title}</span>
+        <span class="tile-quote">“{post.quote}”</span>
       </span>
     )}
 </a>

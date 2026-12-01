@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "build": "astro build",
-    "dev": "astro build && wrangler dev",
+    "dev": "astro dev",
     "deploy": "astro build && wrangler d1 migrations apply jesus-moments --remote && wrangler deploy",
     "db:local": "wrangler d1 migrations apply jesus-moments --local",
-    "test": "node --test worker/index.test.js"
+    "test": "node --test src/lib/lib.test.js"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",

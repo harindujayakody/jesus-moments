@@ -1,0 +1,56 @@
+// Site settings editable in /admin. Stored in D1 (table `settings`); these are the defaults.
+export const DEFAULTS = {
+  button_text: 'Click *Amen* for Good News ✝️❤️', // *word* shows bold
+  clicks: '3', // Amen clicks before the reward popup
+  redirect_url: 'https://google.com', // where the old tab goes on each click
+  popup_title: 'Amen 🙏',
+  popup_text: 'Thank you for praying with us. Here is a moment for you.',
+  default_video: '', // YouTube link used when a post has none
+  watch_seconds: '10', // share unlocks after this if the video can't report "ended"
+  share_title: 'Share this video',
+  share_text: 'Send it to someone on WhatsApp. Your next moment opens right after.',
+  share_button_text: 'Share on WhatsApp',
+  share_message:
+    'Say Amen 🙏\n{url}\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗\n\n🙏 _"{quote}"_\n_— {reference}_',
+};
+
+export const LABELS = {
+  button_text: ['Amen button text', 'Wrap a word in *stars* to make it bold.'],
+  clicks: ['Clicks before the popup', 'Each click also opens the redirect link.'],
+  redirect_url: ['Redirect link', 'Where the old tab goes on every Amen click.'],
+  popup_title: ['Popup title', ''],
+  popup_text: ['Popup text', ''],
+  default_video: ['Default video (YouTube link)', 'Used when a post has no video of its own.'],
+  watch_seconds: ['Fallback watch time (seconds)', 'Only used if the video cannot report that it ended.'],
+  share_title: ['Share heading', ''],
+  share_text: ['Share text', ''],
+  share_button_text: ['Share button text', ''],
+  share_message: ['WhatsApp message', '{url}, {quote} and {reference} are filled in. *bold*, _italic_.'],
+};
+
+export async function loadSettings(db) {
+  const { results } = await db.prepare('SELECT key, value FROM settings').all();
+  return { ...DEFAULTS, ...Object.fromEntries(results.map((r) => [r.key, r.value])) };
+}
+
+// Validate admin input; returns { values } or { error }.
+export function cleanSettings(form) {
+  const values = {};
+  for (const key of Object.keys(DEFAULTS)) {
+    const v = String(form.get(key) ?? '').trim();
+    if (v.length > 2000) return { error: `${LABELS[key][0]} is too long.` };
+    values[key] = v;
+  }
+  const clicks = Number(values.clicks);
+  if (!Number.isInteger(clicks) || clicks < 1 || clicks > 20) return { error: 'Clicks must be a whole number from 1 to 20.' };
+  const secs = Number(values.watch_seconds);
+  if (!Number.isInteger(secs) || secs < 0 || secs > 600) return { error: 'Watch time must be 0 to 600 seconds.' };
+  if (!/^https?:\/\//i.test(values.redirect_url)) return { error: 'Redirect link must start with https:// or http://' };
+  if (values.default_video && !youtubeId(values.default_video)) return { error: 'Default video must be a YouTube link.' };
+  if (!values.button_text) return { error: 'Amen button text cannot be empty.' };
+  return { values };
+}
+
+export function youtubeId(url) {
+  return String(url).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/)?.[1] ?? null;
+}

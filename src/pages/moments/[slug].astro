@@ -1,29 +1,37 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Image, getImage } from 'astro:assets';
+import { env } from 'cloudflare:workers';
 import Base from '../../layouts/Base.astro';
 import Reactions from '../../components/Reactions.astro';
 import Card from '../../components/Card.astro';
+import { getPost, otherPosts, media } from '../../lib/posts.js';
+import { loadSettings } from '../../lib/settings.js';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('posts');
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    // every other post is rendered; a script keeps two at random
-    props: { post, more: posts.filter((p) => p.id !== post.id) },
-  }));
+const slug = Astro.params.slug ?? '';
+const [post, others, settings] = await Promise.all([getPost(env.DB, slug), otherPosts(env.DB, slug), loadSettings(env.DB)]);
+if (!post) {
+  // the 404 page is static, so serve its file with a 404 status
+  const page = await env.ASSETS.fetch(new URL('/404.html', Astro.url));
+  return new Response(page.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-const { post, more } = Astro.props;
-const { Content } = await render(post);
-const hero = post.data.heroImage ?? post.data.cardImage;
-// share image: the post's hero as a 1200x675 JPEG (JPEG for WhatsApp/Facebook); no hero -> the front-page card
-const og = hero ? await getImage({ src: hero, width: 1200, height: 675, fit: 'cover', format: 'jpeg', quality: 82 }) : undefined;
+const hero = media(post.hero_key) ?? media(post.card_key);
+const og = media(post.og_key);
+// settings the Amen script needs; < is escaped so text can't close the <script> tag
+const config = JSON.stringify({
+  clicks: Number(settings.clicks),
+  redirectUrl: settings.redirect_url,
+  watchSeconds: Number(settings.watch_seconds),
+  shareMessage: settings.share_message,
+  video: post.video || settings.default_video,
+  next: others.map((p) => p.slug),
+  quote: post.quote,
+  reference: post.title,
+}).replace(/</g, '\\u003c');
 ---
 <Base
-  title={post.data.reference}
-  description={`${post.data.quote} (${post.data.reference})`}
-  image={og?.src}
+  title={post.title}
+  description={`${post.quote} (${post.title})`}
+  image={og ?? undefined}
   imageSize={og ? [1200, 675] : undefined}>
   <div class="wrap">
     <a class="back" href="/">
@@ -32,63 +40,48 @@ const og = hero ? await getImage({ src: hero, width: 1200, height: 675, fit: 'co
     </a>
     <div class="grid">
       <article class="post span-8 start-3">
-        <h1>{post.data.reference}</h1>
-        <Reactions slug={post.id} />
+        <h1>{post.title}</h1>
+        <Reactions slug={post.slug} text={settings.button_text} />
         {hero
           ? (
-            <div class="post-hero" style={`view-transition-name: m-${post.id}`}>
+            <div class="post-hero" style={`view-transition-name: m-${post.slug}`}>
               {/* the photo carries the words, so its alt text is the saying itself */}
-              <Image src={hero} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+              <img src={hero} alt={post.quote} width="1600" height="900" fetchpriority="high" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
             </div>
           )
           : (
             /* no photo yet: keep the 16:9 image space; the words stay available to screen readers */
-            <div class="post-hero post-hero-empty" style={`view-transition-name: m-${post.id}`}>
+            <div class="post-hero post-hero-empty" style={`view-transition-name: m-${post.slug}`}>
               <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>
-              <p class="sr-only">{post.data.quote}</p>
+              <p class="sr-only">{post.quote}</p>
             </div>
           )}
-        <Reactions slug={post.id} />
-        {post.body?.trim() && <div class="prose"><Content /></div>}
+        <Reactions slug={post.slug} text={settings.button_text} />
       </article>
     </div>
-    <dialog class="reward" id="reward" aria-labelledby="reward-title"
-      data-next={JSON.stringify(more.map((p) => p.id))}
-      data-quote={post.data.quote}
-      data-reference={post.data.reference}>
+    <script type="application/json" id="amen-config" set:html={config} />
+    <dialog class="reward" id="reward" aria-labelledby="reward-title">
       <div class="reward-body">
-        <h2 id="reward-title">Amen 🙏</h2>
-        <p>Thank you for praying with us. Here is a moment for you.</p>
+        <h2 id="reward-title">{settings.popup_title}</h2>
+        <p>{settings.popup_text}</p>
         <div class="reward-video" data-video></div>
         <p class="reward-hint" data-hint>Watch to the end to share it.</p>
         <div class="reward-share" data-share hidden>
-          <h3>Share this video</h3>
-          <p>Send it to someone on WhatsApp. Your next moment opens right after.</p>
+          <h3>{settings.share_title}</h3>
+          <p>{settings.share_text}</p>
           <button type="button" class="share-wa" data-share-wa>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-            Share on WhatsApp
+            {settings.share_button_text}
           </button>
         </div>
         <form method="dialog"><button class="reward-close">Close</button></form>
       </div>
     </dialog>
-    {more.length > 0 && (
+    {others.length > 0 && (
       <div class="grid">
         <section class="more span-8 start-3">
           <h2>More moments</h2>
-          <div class="tiles" id="more">{more.map((p) => <Card post={p} />)}</div>
-          {/* keep four random tiles, before first paint (removed ones never load their images) */}
-          <script is:inline>
-            (() => {
-              const items = [...document.getElementById('more').children];
-              for (let i = items.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [items[i], items[j]] = [items[j], items[i]];
-              }
-              items.slice(4).forEach((el) => el.remove());
-              items.slice(0, 4).forEach((el, i) => { el.style.setProperty('--i', i); document.getElementById('more').append(el); });
-            })();
-          </script>
+          <div class="tiles">{others.slice(0, 4).map((p, i) => <Card post={p} />)}</div>
         </section>
       </div>
     )}
