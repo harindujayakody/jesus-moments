@@ -9,7 +9,7 @@ const CLICKS = 3;
 const WATCH_SECONDS = 10;
 // WhatsApp message; {quote}, {reference} and {url} are filled in per post
 // WhatsApp: *text* is bold, _text_ is italic (italic doesn't cross line breaks, so each line gets its own)
-const SHARE_MESSAGE = '🙏 _"{quote}"_\n_— {reference}_\n\nWatch this and say Amen🙏:\n{url}\n\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗';
+const SHARE_MESSAGE = 'Say Amen 🙏\n{url}\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗\n\n🙏 _"{quote}"_\n_— {reference}_';
 
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
