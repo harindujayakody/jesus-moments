@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 const { post, more } = Astro.props;
 const { Content } = await render(post);
 const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
+const hero = post.data.heroImage ?? post.data.cardImage;
 ---
 <Base title={post.data.reference} description={`${post.data.quote} (${post.data.reference})`} tab={tab}>
   <div class="wrap">
@@ -28,11 +29,11 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
       <article class="post span-8 start-3">
         <h1>{post.data.reference}</h1>
         <Reactions slug={post.id} />
-        {post.data.image
+        {hero
           ? (
             <div class="post-hero" style={`view-transition-name: m-${post.id}`}>
               {/* the photo carries the words, so its alt text is the saying itself */}
-              <Image src={post.data.image} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+              <Image src={hero} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
             </div>
           )
           : <blockquote class="card post-quote" style={`view-transition-name: m-${post.id}`}>“{post.data.quote}”</blockquote>}

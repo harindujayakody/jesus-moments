@@ -4,7 +4,8 @@ import { Image } from 'astro:assets';
 
 interface Props { post: CollectionEntry<'posts'> }
 const { post } = Astro.props;
-const { image, reference, quote } = post.data;
+const { reference, quote } = post.data;
+const image = post.data.cardImage ?? post.data.heroImage;
 ---
 <a class="tile" href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`} style={`view-transition-name: m-${post.id}`}>
   {image

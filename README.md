@@ -15,7 +15,8 @@ kind: saying          # or: prayer
 quote: Come unto me, all ye that labour and are heavy laden, and I will give you rest.
 reference: Matthew 11:28
 date: 2026-12-01
-image: ./images/come-unto-me.jpg   # optional
+cardImage: ./images/come-unto-me-card.jpg   # 2:3, front page card (optional)
+heroImage: ./images/come-unto-me-hero.jpg   # 16:9, post page (optional)
 imageAlt: Jesus teaching by the sea   # optional
 ---
 Optional reflection text (Markdown) shown under the quote.
@@ -23,7 +24,7 @@ Optional reflection text (Markdown) shown under the quote.
 
 The file name is the URL: `/moments/<slug>/`. Newest `date` shows first.
 
-Put photos in `src/content/posts/images/`. Any size or shape works: they are cropped and resized automatically to 2:3 on the cards and 16:9 on the post page (WebP). Posts without an image show a plain placeholder.
+Put photos in `src/content/posts/images/`. Each post can have two: `cardImage` (2:3, e.g. 1200x1800) for the front-page card and `heroImage` (16:9, e.g. 1920x1080) for the post page. They are resized to WebP automatically (and center-cropped if the shape is off). If you give only one, it is used for both. Posts without any image show the saying as text.
 
 ## Run locally
 

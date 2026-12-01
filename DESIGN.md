@@ -36,8 +36,8 @@ Rule: blue means "you can press this". Once an Amen is said it is no longer an a
 
 ## Components
 
-- **Tile (listing card)**: image only, 2:3, 24px radius (16 phone), whole tile links to the post; lifts and zooms slightly on hover. Without a photo it shows the reference and quote as text. Listing grid (`.tiles`): 4 columns above 900px, 2 columns below, full content width; order is shuffled on every page load. "More moments" on a post shows 4 random small tiles (4 across on desktop, 2 x 2 on phone).
-- **Post page**: reference as the h1 → reactions → 16:9 hero → reactions, all in the centred 8-column area. The hero reveals with a clip-path inset + slow scale settle. With no photo, the quote shows in a white card in the hero's place.
+- **Tile (listing card)**: image only, 2:3, 24px radius (16 phone), uses the post's `cardImage`, whole tile links to the post; lifts and zooms slightly on hover. Without a photo it shows the reference and quote as text. Listing grid (`.tiles`): 4 columns above 900px, 2 columns below, full content width; order is shuffled on every page load. "More moments" on a post shows 4 random small tiles (4 across on desktop, 2 x 2 on phone).
+- **Post page**: reference as the h1 → reactions → 16:9 hero (`heroImage`) → reactions, all in the centred 8-column area. The hero reveals with a clip-path inset + slow scale settle. With no photo, the quote shows in a white card in the hero's place.
 - **Reactions** (single post only, two synced rows): Amen (solid blue) and Thank you God (blue outline) pills, inline, 52px high (two equal columns on phone). Idle buttons breathe a soft blue ring. Tap: pop scale, 12-spark burst (blue + warm gold), count slides in, check mark spins in. States: idle, said (ground + check), error (rolled back, message under them).
 - **Tabs**: white pill track; active tab is ink-filled.
 
