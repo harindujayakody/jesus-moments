@@ -1,14 +1,21 @@
 ---
-interface Props { slug: string; text: string }
-const { slug, text } = Astro.props;
+// Red Amen button; with `whatsapp`, a green WhatsApp button sits beside it (the bottom row).
+interface Props { slug: string; text: string; whatsapp?: string }
+const { slug, text, whatsapp } = Astro.props;
 // *word* in the admin setting is shown bold; odd parts of the split are the starred words
 const parts = text.split(/\*(.+?)\*/);
 const plain = parts.join('');
 ---
-<div class="reactions" data-reactions={slug}>
+<div class:list={['reactions', { pair: whatsapp }]} data-reactions={slug}>
   <button type="button" class="react amen" data-type="amen" aria-pressed="false" aria-label={plain}>
     <svg class="tick" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="label">{parts.map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</span>
   </button>
+  {whatsapp && (
+    <button type="button" class="react wa" data-whatsapp>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="label">{whatsapp}</span>
+    </button>
+  )}
   <p class="react-error" role="status" aria-live="polite"></p>
 </div>

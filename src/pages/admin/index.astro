@@ -219,7 +219,6 @@ Astro.response.headers.set('cache-control', 'no-store');
                         <a href={`/moments/${p.slug}/`} target="_blank">{p.title}</a>
                         <small>
                           <span>{p.amens.toLocaleString('en')} Amen{p.amens === 1 ? '' : 's'}</span>
-                          {p.video ? <span class="chip">Video</span> : <span class="chip chip-quiet">Default video</span>}
                           {!p.card_key && <span class="chip chip-quiet">No images</span>}
                         </small>
                       </span>
@@ -242,14 +241,9 @@ Astro.response.headers.set('cache-control', 'no-store');
                   {editPost && <a class="btn-quiet btn-sm" href={`/moments/${editPost.slug}/`} target="_blank">View post</a>}
                 </div>
                 <form id="post-form" class="fields" data-mode={editPost ? 'update' : 'create'} data-slug={editPost?.slug ?? ''}>
-                  <div class="row">
-                    <label>Title <small>Page heading, e.g. John 3:16</small>
-                      <input name="title" required maxlength="80" placeholder="John 3:16" value={editPost?.title ?? ''} />
-                    </label>
-                    <label>Reward video <small>YouTube Shorts link (optional)</small>
-                      <input name="video" type="url" placeholder="https://youtube.com/shorts/…" value={editPost?.video ?? ''} />
-                    </label>
-                  </div>
+                  <label>Title <small>Page heading, e.g. John 3:16</small>
+                    <input name="title" required maxlength="80" placeholder="John 3:16" value={editPost?.title ?? ''} />
+                  </label>
                   <label>Saying <small>Used in the WhatsApp message and read by screen readers</small>
                     <textarea name="quote" required maxlength="1000" rows="3" placeholder="For God so loved the world…">{editPost?.quote ?? ''}</textarea>
                   </label>
@@ -300,7 +294,7 @@ Astro.response.headers.set('cache-control', 'no-store');
                           {TEXTAREAS.includes(key)
                             ? <textarea name={key} rows={key === 'share_message' ? 7 : 2}>{field(key)}</textarea>
                             : <input name={key} value={field(key)}
-                                type={key === 'clicks' || key === 'reset_minutes' ? 'number' : key === 'redirect_url' || key === 'default_video' ? 'url' : 'text'}
+                                type={key === 'clicks' || key === 'reset_minutes' ? 'number' : key === 'redirect_url' || key === 'whatsapp_link' ? 'url' : 'text'}
                                 min={key === 'clicks' ? 1 : key === 'reset_minutes' ? 0 : undefined}
                                 max={key === 'clicks' ? 20 : key === 'reset_minutes' ? 10080 : undefined} />}
                         </label>

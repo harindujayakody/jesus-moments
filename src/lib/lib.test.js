@@ -78,7 +78,9 @@ test('settings validation', () => {
   assert.match(cleanSettings(form({ clicks: '0' })).error, /Clicks/);
   assert.match(cleanSettings(form({ clicks: '2.5' })).error, /Clicks/);
   assert.match(cleanSettings(form({ redirect_url: 'javascript:alert(1)' })).error, /Redirect/);
-  assert.match(cleanSettings(form({ default_video: 'https://vimeo.com/1' })).error, /YouTube/);
+  assert.match(cleanSettings(form({ whatsapp_link: 'https://evil.example/x' })).error, /WhatsApp link/);
+  assert.ok(cleanSettings(form({ whatsapp_link: 'https://whatsapp.com/channel/0029Va' })).values);
+  assert.ok(cleanSettings(form({ whatsapp_link: 'https://chat.whatsapp.com/AbCd' })).values);
   assert.match(cleanSettings(form({ button_text: ' ' })).error, /empty/);
   assert.ok(cleanSettings(form({ reset_minutes: '0' })).values); // 0 = never reset
   assert.match(cleanSettings(form({ reset_minutes: '-1' })).error, /Reset/);

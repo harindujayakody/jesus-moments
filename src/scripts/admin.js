@@ -62,7 +62,6 @@ form?.addEventListener('submit', async (e) => {
     if (editing) data.set('slug', form.dataset.slug);
     data.set('title', f.title.value);
     data.set('quote', f.quote.value);
-    data.set('video', f.video.value);
     // when editing, only newly picked images are sent; the others stay as they are
     if (card) data.set('card', await crop(card, 900, 1350, 'image/webp'));
     if (hero) {
