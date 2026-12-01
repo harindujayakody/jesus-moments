@@ -111,6 +111,10 @@ main { flex: 1; padding-bottom: var(--s7); }
   gap: var(--s2);
   box-shadow: 0 1px 2px rgb(60 40 20 / 0.04), 0 8px 24px -12px rgb(60 40 20 / 0.12);
 }
+/* tile grid: 4 columns on desktop, 2 on tablet and phone */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
+.tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* listing tile: the 2:3 image is the whole card */
 .tile {
   display: block;
@@ -128,11 +132,11 @@ main { flex: 1; padding-bottom: var(--s7); }
 .tile-fallback {
   display: flex; flex-direction: column; gap: var(--s2);
   height: 100%;
-  padding: clamp(16px, 2.6vw, var(--s4));
+  padding: clamp(14px, 1.8vw, var(--s3));
 }
-.tile-ref { font: 600 clamp(14px, 1.6vw, 18px)/1.2 var(--display); color: var(--ink-soft); }
+.tile-ref { font: 600 14px/1.2 var(--display); color: var(--ink-soft); }
 .tile-quote {
-  font-size: clamp(15px, 1.8vw, 22px); line-height: 1.45; text-wrap: pretty;
+  font-size: 17px; line-height: 1.45; text-wrap: pretty;
   display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden;
 }
 .empty { color: var(--ink-soft); }
@@ -222,7 +226,7 @@ main { flex: 1; padding-bottom: var(--s7); }
 @media (max-width: 760px) {
   .card { padding: var(--s3); }
   .tile { border-radius: 16px; }
-  .tile-quote { -webkit-line-clamp: 7; }
+  .tile-quote { -webkit-line-clamp: 7; font-size: 15px; }
   /* two equal buttons side by side, never wrapping */
   .reactions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .react { font-size: 14px; padding: 12px 10px; justify-content: center; white-space: nowrap; min-height: 48px; }

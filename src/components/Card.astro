@@ -6,7 +6,7 @@ interface Props { post: CollectionEntry<'posts'> }
 const { post } = Astro.props;
 const { image, reference, quote } = post.data;
 ---
-<a class="tile span-6" href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`}>
+<a class="tile"href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`}>
   {image
     ? <Image src={image} alt="" width={600} height={900} fit="cover" loading="lazy" />
     : (

@@ -11,22 +11,30 @@ interface Props {
   intro: string;
 }
 const { kind, book, tab, heading, intro } = Astro.props;
-const posts = (await getCollection('posts', (p) =>
-  (!kind || p.data.kind === kind) && (!book || p.data.reference.startsWith(`${book} `))))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await getCollection('posts', (p) =>
+  (!kind || p.data.kind === kind) && (!book || p.data.reference.startsWith(`${book} `)));
 ---
 <Base tab={tab} title={tab === 'all' ? undefined : heading}>
   <div class="wrap">
-    <div class="grid">
-      <div class="span-8 start-3">
-        <section class="head">
-          <h1>{heading}</h1>
-          <p>{intro}</p>
-        </section>
-        <div class="grid">
-          {posts.length ? posts.map((post) => <Card post={post} />) : <p class="empty span-12">Nothing here yet.</p>}
-        </div>
-      </div>
-    </div>
+    <section class="head">
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+    </section>
+    {posts.length
+      ? <div class="tiles">{posts.map((post) => <Card post={post} />)}</div>
+      : <p class="empty">Nothing here yet.</p>}
+    {/* shuffle before first paint so the order is new on every visit */}
+    <script is:inline>
+      (() => {
+        const grid = document.querySelector('.tiles');
+        if (!grid) return;
+        const items = [...grid.children];
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        grid.append(...items);
+      })();
+    </script>
   </div>
 </Base>
