@@ -1,13 +1,14 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; tab?: 'all' | 'sayings' | 'prayers' }
+interface Props { title?: string; description?: string; tab?: 'all' | 'sayings' | 'prayers' | 'john' }
 const { title, description = 'Sayings of Jesus and prayers. Read one, say Amen.', tab } = Astro.props;
 const pageTitle = title ? `${title} · Jesus Moments` : 'Jesus Moments';
 const tabs = [
   { id: 'all', label: 'All', href: '/' },
   { id: 'sayings', label: 'Sayings', href: '/sayings/' },
   { id: 'prayers', label: 'Prayers', href: '/prayers/' },
+  { id: 'john', label: 'John', href: '/john/' },
 ];
 ---
 <!doctype html>

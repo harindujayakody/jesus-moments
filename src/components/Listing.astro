@@ -3,9 +3,16 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Card from './Card.astro';
 
-interface Props { kind?: 'saying' | 'prayer'; tab: 'all' | 'sayings' | 'prayers'; heading: string; intro: string }
-const { kind, tab, heading, intro } = Astro.props;
-const posts = (await getCollection('posts', (p) => !kind || p.data.kind === kind))
+interface Props {
+  kind?: 'saying' | 'prayer';
+  book?: string;
+  tab: 'all' | 'sayings' | 'prayers' | 'john';
+  heading: string;
+  intro: string;
+}
+const { kind, book, tab, heading, intro } = Astro.props;
+const posts = (await getCollection('posts', (p) =>
+  (!kind || p.data.kind === kind) && (!book || p.data.reference.startsWith(`${book} `))))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <Base tab={tab} title={tab === 'all' ? undefined : heading}>

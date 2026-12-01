@@ -15,11 +15,15 @@ kind: saying          # or: prayer
 quote: Come unto me, all ye that labour and are heavy laden, and I will give you rest.
 reference: Matthew 11:28
 date: 2026-12-01
+image: ./images/come-unto-me.jpg   # optional
+imageAlt: Jesus teaching by the sea   # optional
 ---
 Optional reflection text (Markdown) shown under the quote.
 ```
 
 The file name is the URL: `/moments/<slug>/`. Newest `date` shows first.
+
+Put photos in `src/content/posts/images/`. Any size or shape works: they are cropped and resized automatically to 2:3 on the cards and 16:9 on the post page (WebP). Posts without an image show a plain placeholder.
 
 ## Run locally
 
@@ -38,9 +42,9 @@ npm run deploy     # build, apply D1 migrations, deploy the Worker
 
 Or connect this repo in Cloudflare Workers Builds with build command `npm run build` and deploy command `npx wrangler d1 migrations apply jesus-moments --remote && npx wrangler deploy`.
 
-## Amen API
+## Reactions API (Amen / Thank you God)
 
-- `GET /api/amen` → `{ "<slug>": count, ... }`
-- `POST /api/amen` with `{ "slug": "<slug>" }` → `{ slug, count }` (404 if the post does not exist)
+- `GET /api/react?slug=<slug>` → `{ amen, thanks }`
+- `POST /api/react` with `{ "slug": "<slug>", "type": "amen" | "thanks" }` → `{ slug, type, count }` (404 if the post does not exist)
 
-One Amen per visitor per post is remembered in the browser (localStorage), not enforced on the server.
+The buttons are only on the single post page. One tap per visitor per button is remembered in the browser (localStorage), not enforced on the server.

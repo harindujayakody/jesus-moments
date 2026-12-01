@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import AmenButton from '../../components/AmenButton.astro';
+import Reactions from '../../components/Reactions.astro';
 import Card from '../../components/Card.astro';
 
 export async function getStaticPaths() {
@@ -29,18 +30,24 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
         <p class="meta"><span class="kind">{kind}</span> · {post.data.reference}</p>
         <h1>{post.data.title}</h1>
       </header>
-      <article class="card post-card span-8 start-3">
-        <figure>
-          <blockquote>“{post.data.quote}”</blockquote>
-          <figcaption style="margin-top:16px"><cite>{post.data.reference}, KJV</cite></figcaption>
-        </figure>
-        {post.body?.trim() && <div class="prose"><Content /></div>}
-        <div class="respond">
-          <AmenButton slug={post.id} large />
-          <p>Tap Amen if this speaks to you today.</p>
-          <p class="amen-error" role="status" aria-live="polite" data-amen-error></p>
-        </div>
-      </article>
+      <div class="span-8 start-3">
+        {post.data.image && (
+          <div class="post-hero">
+            <Image src={post.data.image} alt={post.data.imageAlt ?? ''} width={1280} height={720} fit="cover" loading="eager" />
+          </div>
+        )}
+        <article class="card post-card">
+          <figure>
+            <blockquote>“{post.data.quote}”</blockquote>
+            <figcaption style="margin-top:16px"><cite>{post.data.reference}, KJV</cite></figcaption>
+          </figure>
+          {post.body?.trim() && <div class="prose"><Content /></div>}
+          <div class="respond">
+            <p>Does this speak to you today?</p>
+            <Reactions slug={post.id} />
+          </div>
+        </article>
+      </div>
     </div>
     {more.length > 0 && (
       <section class="more">
