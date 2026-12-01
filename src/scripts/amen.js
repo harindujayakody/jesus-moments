@@ -1,21 +1,22 @@
-// Amen / Thank you God buttons on the single post page.
-const box = document.querySelector('[data-reactions]');
+// Amen / Thank you God buttons on the single post page (one row above the image, one below).
+const boxes = [...document.querySelectorAll('[data-reactions]')];
 
-if (box) {
-  const slug = box.dataset.reactions;
-  const buttons = [...box.querySelectorAll('[data-type]')];
-  const error = box.querySelector('.react-error');
+if (boxes.length) {
+  const slug = boxes[0].dataset.reactions;
+  const buttons = boxes.flatMap((b) => [...b.querySelectorAll('[data-type]')]);
+  const errors = boxes.map((b) => b.querySelector('.react-error'));
+  const ofType = (type) => buttons.filter((b) => b.dataset.type === type);
   const fmt = new Intl.NumberFormat();
   const key = (type) => `${type}:${slug}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const said = (type) => { try { return localStorage.getItem(key(type)) === '1'; } catch { return false; } };
   const remember = (type, on) => { try { on ? localStorage.setItem(key(type), '1') : localStorage.removeItem(key(type)); } catch {} };
-  const paint = (btn, count, done) => {
+  const paint = (type, count, done) => ofType(type).forEach((btn) => {
     btn.querySelector('.count').textContent = count > 0 ? fmt.format(count) : '';
     btn.setAttribute('aria-pressed', String(done));
     btn.dataset.n = count;
-  };
+  });
   const burst = (btn) => {
     if (reduced) return;
     for (let i = 0; i < 12; i++) {
@@ -28,10 +29,10 @@ if (box) {
     }
   };
 
-  buttons.forEach((b) => paint(b, 0, said(b.dataset.type)));
+  ['amen', 'thanks'].forEach((t) => paint(t, 0, said(t)));
   fetch(`/api/react?slug=${encodeURIComponent(slug)}`)
     .then((r) => (r.ok ? r.json() : {}))
-    .then((counts) => buttons.forEach((b) => paint(b, counts[b.dataset.type] || 0, said(b.dataset.type))))
+    .then((counts) => ['amen', 'thanks'].forEach((t) => paint(t, counts[t] || 0, said(t))))
     .catch(() => {});
 
   buttons.forEach((btn) => btn.addEventListener('click', async () => {
@@ -40,11 +41,11 @@ if (box) {
     const before = Number(btn.dataset.n) || 0;
 
     // optimistic: celebrate immediately, roll back if the server refuses
-    paint(btn, before + 1, true);
-    btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    paint(type, before + 1, true);
+    ofType(type).forEach((b) => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
     burst(btn);
     remember(type, true);
-    error.textContent = '';
+    errors.forEach((e) => (e.textContent = ''));
     try {
       const res = await fetch('/api/react', {
         method: 'POST',
@@ -52,11 +53,13 @@ if (box) {
         body: JSON.stringify({ slug, type }),
       });
       if (!res.ok) throw new Error();
-      paint(btn, (await res.json()).count, true);
+      paint(type, (await res.json()).count, true);
     } catch {
       remember(type, false);
-      paint(btn, before, false);
-      error.textContent = 'That didn’t go through. Check your connection and try again.';
+      paint(type, before, false);
+      // show the message only under the row that was tapped
+      btn.closest('[data-reactions]').querySelector('.react-error').textContent =
+        'That didn’t go through. Check your connection and try again.';
     }
   }));
 }

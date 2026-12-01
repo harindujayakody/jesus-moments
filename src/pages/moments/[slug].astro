@@ -16,38 +16,29 @@ export async function getStaticPaths() {
 
 const { post, more } = Astro.props;
 const { Content } = await render(post);
-const kind = post.data.kind === 'saying' ? 'Saying' : 'Prayer';
 const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
 ---
-<Base title={post.data.title} description={`${post.data.quote} (${post.data.reference})`} tab={tab}>
+<Base title={post.data.reference} description={`${post.data.quote} (${post.data.reference})`} tab={tab}>
   <div class="wrap">
     <a class="back" href={`/${tab}/`}>
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       All {tab}
     </a>
     <div class="grid">
-      <header class="post-head span-8 start-3">
-        <p class="meta"><span class="kind">{kind}</span> · {post.data.reference}</p>
-        <h1>{post.data.title}</h1>
-      </header>
-      <div class="span-8 start-3">
-        {post.data.image && (
-          <div class="post-hero">
-            <Image src={post.data.image} alt={post.data.imageAlt ?? ''} width={1280} height={720} fit="cover" loading="eager" />
-          </div>
-        )}
-        <article class="card post-card">
-          <figure>
-            <blockquote>“{post.data.quote}”</blockquote>
-            <figcaption style="margin-top:16px"><cite>{post.data.reference}, KJV</cite></figcaption>
-          </figure>
-          {post.body?.trim() && <div class="prose"><Content /></div>}
-          <div class="respond">
-            <p>Does this speak to you today?</p>
-            <Reactions slug={post.id} />
-          </div>
-        </article>
-      </div>
+      <article class="post span-8 start-3">
+        <h1>{post.data.reference}</h1>
+        <Reactions slug={post.id} />
+        {post.data.image
+          ? (
+            <div class="post-hero">
+              {/* the photo carries the words, so its alt text is the saying itself */}
+              <Image src={post.data.image} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" />
+            </div>
+          )
+          : <blockquote class="card post-quote">“{post.data.quote}”</blockquote>}
+        <Reactions slug={post.id} />
+        {post.body?.trim() && <div class="prose"><Content /></div>}
+      </article>
     </div>
     {more.length > 0 && (
       <section class="more">
