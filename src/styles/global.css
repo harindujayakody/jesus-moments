@@ -239,10 +239,22 @@ main { flex: 1; padding-bottom: var(--s7); }
   .card.tile { padding: 12px; gap: var(--s2); }
   .card .quote { font-size: 17px; -webkit-line-clamp: 5; }
   .card-body { padding-right: 4px; gap: 12px; }
-  .post-card { padding: var(--s3); }
-  .reactions { gap: 8px; }
-  .react { font-size: 15px; padding: 12px 18px; }
+  .post-card { padding: 20px; }
+  /* two equal buttons side by side, never wrapping */
+  .reactions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .react { font-size: 14px; padding: 12px 10px; justify-content: center; white-space: nowrap; min-height: 48px; }
+  .react[aria-pressed='true'] .tick { display: none; }
+  .react-error { grid-column: 1 / -1; }
   .head { padding-block: var(--s5) var(--s4); }
+  /* post page: keep the quote and buttons close to the first screen */
+  .bar { padding-block: var(--s2); }
+  .back { margin-top: 4px; }
+  .post-head { padding-block: var(--s2) var(--s2); }
+  .post-head h1 { font-size: 26px; margin-top: 4px; }
+  .post-hero { border-radius: 16px; margin-bottom: 12px; }
+  .post-card { gap: var(--s2); }
+  .post-card blockquote { font-size: 19px; }
+  .respond { padding-top: var(--s2); gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
