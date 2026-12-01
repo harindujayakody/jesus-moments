@@ -44,36 +44,40 @@ document.querySelectorAll('[data-drop]').forEach((drop) => {
   });
 });
 
-const form = document.getElementById('new-post');
+const form = document.getElementById('post-form');
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const editing = form.dataset.mode === 'update';
   const error = form.querySelector('[data-error]');
   const submit = form.querySelector('[data-submit]');
   error.textContent = '';
   submit.disabled = true;
-  submit.textContent = 'Publishing…';
+  submit.textContent = editing ? 'Saving…' : 'Publishing…';
   try {
     const f = form.elements; // not form.title: that's the form's own title attribute
     const card = f.card.files[0];
     const hero = f.hero.files[0];
     const data = new FormData();
-    data.set('action', 'create');
+    data.set('action', form.dataset.mode);
+    if (editing) data.set('slug', form.dataset.slug);
     data.set('title', f.title.value);
     data.set('quote', f.quote.value);
     data.set('video', f.video.value);
-    data.set('card', await crop(card, 900, 1350, 'image/webp'));
-    data.set('hero', await crop(hero, 1600, 900, 'image/webp'));
-    data.set('og', await crop(hero, 1200, 675, 'image/jpeg')); // share preview (JPEG for WhatsApp)
+    // when editing, only newly picked images are sent; the others stay as they are
+    if (card) data.set('card', await crop(card, 900, 1350, 'image/webp'));
+    if (hero) {
+      data.set('hero', await crop(hero, 1600, 900, 'image/webp'));
+      data.set('og', await crop(hero, 1200, 675, 'image/jpeg')); // share preview (JPEG for WhatsApp)
+    }
     const res = await fetch('/admin/', { method: 'POST', body: data });
-    const out = await res.json().catch(() => ({ error: 'Upload failed. Are you still signed in?' }));
-    if (!res.ok || !out.ok) throw new Error(out.error || 'Upload failed.');
-    location.href = '/admin/?view=posts&msg=created';
+    const out = await res.json().catch(() => ({ error: 'Saving failed. Are you still signed in?' }));
+    if (!res.ok || !out.ok) throw new Error(out.error || 'Saving failed.');
+    location.href = `/admin/?view=posts&msg=${editing ? 'updated' : 'created'}`;
   } catch (err) {
     error.textContent = err.message || 'Something went wrong. Try again.';
     submit.disabled = false;
-    submit.textContent = 'Publish post';
+    submit.textContent = submit.dataset.label;
   }
 });
-
 document.querySelectorAll('form[data-confirm]').forEach((f) =>
   f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

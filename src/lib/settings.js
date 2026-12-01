@@ -6,7 +6,6 @@ export const DEFAULTS = {
   popup_title: 'Amen 🙏',
   popup_text: 'Thank you for praying with us. Here is a moment for you.',
   default_video: '', // YouTube link used when a post has none
-  watch_seconds: '10', // share unlocks after this if the video can't report "ended"
   share_title: 'Share this video',
   share_text: 'Send it to someone on WhatsApp. Your next moment opens right after.',
   share_button_text: 'Share on WhatsApp',
@@ -21,7 +20,6 @@ export const LABELS = {
   popup_title: ['Popup title', ''],
   popup_text: ['Popup text', ''],
   default_video: ['Default video (YouTube link)', 'Used when a post has no video of its own.'],
-  watch_seconds: ['Fallback watch time (seconds)', 'Only used if the video cannot report that it ended.'],
   share_title: ['Share heading', ''],
   share_text: ['Share text', ''],
   share_button_text: ['Share button text', ''],
@@ -31,8 +29,8 @@ export const LABELS = {
 // how /admin groups the settings; "half" fields sit two to a row on wide screens
 export const GROUPS = [
   { title: 'Amen button', help: 'The button on every post.', keys: ['button_text', 'clicks', 'redirect_url'], half: ['clicks'] },
-  { title: 'Reward popup', help: 'Shown after the last Amen click.', keys: ['popup_title', 'popup_text', 'default_video', 'watch_seconds'], half: ['watch_seconds'] },
-  { title: 'WhatsApp share', help: 'Shown after the video.', keys: ['share_title', 'share_text', 'share_button_text', 'share_message'], half: [] },
+  { title: 'Reward popup', help: 'Shown after the last Amen click.', keys: ['popup_title', 'popup_text', 'default_video'], half: [] },
+  { title: 'WhatsApp share', help: 'Shown with the video in the popup.', keys: ['share_title', 'share_text', 'share_button_text', 'share_message'], half: [] },
 ];
 export const TEXTAREAS = ['popup_text', 'share_text', 'share_message'];
 
@@ -51,8 +49,6 @@ export function cleanSettings(form) {
   }
   const clicks = Number(values.clicks);
   if (!Number.isInteger(clicks) || clicks < 1 || clicks > 20) return { error: 'Clicks must be a whole number from 1 to 20.' };
-  const secs = Number(values.watch_seconds);
-  if (!Number.isInteger(secs) || secs < 0 || secs > 600) return { error: 'Watch time must be 0 to 600 seconds.' };
   if (!/^https?:\/\//i.test(values.redirect_url)) return { error: 'Redirect link must start with https:// or http://' };
   if (values.default_video && !youtubeId(values.default_video)) return { error: 'Default video must be a YouTube link.' };
   if (!values.button_text) return { error: 'Amen button text cannot be empty.' };

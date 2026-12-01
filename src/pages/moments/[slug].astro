@@ -20,7 +20,6 @@ const og = media(post.og_key);
 const config = JSON.stringify({
   clicks: Number(settings.clicks),
   redirectUrl: settings.redirect_url,
-  watchSeconds: Number(settings.watch_seconds),
   shareMessage: settings.share_message,
   video: post.video || settings.default_video,
   next: others.map((p) => p.slug),
@@ -61,12 +60,14 @@ const config = JSON.stringify({
     </div>
     <script type="application/json" id="amen-config" set:html={config} />
     <dialog class="reward" id="reward" aria-labelledby="reward-title">
+      <!-- grid: head / video / share stacked; on wide screens a vertical Short sits beside the text -->
       <div class="reward-body">
-        <h2 id="reward-title">{settings.popup_title}</h2>
-        <p>{settings.popup_text}</p>
+        <header class="reward-head">
+          <h2 id="reward-title">{settings.popup_title}</h2>
+          <p>{settings.popup_text}</p>
+        </header>
         <div class="reward-video" data-video></div>
-        <p class="reward-hint" data-hint>Watch to the end to share it.</p>
-        <div class="reward-share" data-share hidden>
+        <div class="reward-share">
           <h3>{settings.share_title}</h3>
           <p>{settings.share_text}</p>
           <button type="button" class="share-wa" data-share-wa>
@@ -74,7 +75,6 @@ const config = JSON.stringify({
             {settings.share_button_text}
           </button>
         </div>
-        <form method="dialog"><button class="reward-close">Close</button></form>
       </div>
     </dialog>
     {others.length > 0 && (

@@ -241,41 +241,62 @@ main { flex: 1; padding-bottom: var(--s7); }
   .post-hero { border-radius: 16px; }
 }
 /* ---------- reward popup ---------- */
+/* always fits the screen: head, video and share stack on phones; a vertical Short sits beside them on wide screens */
 .reward {
   border: 0; padding: 0; margin: auto; /* the global margin reset removes dialog centring */
-  width: min(720px, calc(100vw - 32px));
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
   border-radius: var(--radius);
   background: var(--card); color: var(--ink);
   box-shadow: 0 30px 80px -20px rgb(30 20 10 / 0.45);
 }
-.reward::backdrop { background: rgb(29 27 25 / 0.55); backdrop-filter: blur(4px); }
+.reward::backdrop { background: rgb(29 27 25 / 0.6); backdrop-filter: blur(4px); }
 .reward[open] { animation: reward-in 0.55s var(--ease); }
 @keyframes reward-in { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
-.reward-body { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.reward-body {
+  padding: var(--s4);
+  display: grid; gap: var(--s2);
+  grid-template-areas: 'head' 'video' 'share';
+}
+.reward-head { grid-area: head; display: flex; flex-direction: column; gap: 6px; }
 .reward h2 { font: 600 28px/1.2 var(--display); }
 .reward p { color: var(--ink-soft); }
-.reward-video { aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
+.reward-video { grid-area: video; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
 .reward-video iframe, .reward-video video { width: 100%; height: 100%; border: 0; display: block; }
-/* YouTube Shorts are vertical: 9:16 box, centred, limited to the screen height */
-.reward-video.vertical { aspect-ratio: 9 / 16; height: min(62vh, 560px); width: auto; margin-inline: auto; }
+/* YouTube Shorts are vertical: 9:16 box, centred, sized by the screen height */
+.reward-video.vertical { aspect-ratio: 9 / 16; height: min(52dvh, 520px); width: auto; justify-self: center; }
 .reward-placeholder { color: #cbbba7 !important; font: 500 16px/1.4 var(--display); padding: var(--s3); text-align: center; }
-.reward-close {
-  appearance: none; border: 0; cursor: pointer;
-  font: 600 15px/1 var(--text); padding: 14px 24px; border-radius: 999px;
-  background: var(--ink); color: #fff;
-}
-.reward-close:hover { background: #3a3632; }
-.reward form { align-self: flex-end; }
-@media (max-width: 760px) { .reward-body { padding: var(--s3) var(--s2) var(--s2); } }
-.reward-hint { font-size: 14px; }
-.reward-hint[hidden], .reward-share[hidden] { display: none; }
 .reward-share {
+  grid-area: share;
   display: flex; flex-direction: column; gap: 8px;
   padding: var(--s3); border-radius: 16px; background: var(--ground);
-  animation: share-in 0.6s var(--ease);
+  animation: share-in 0.6s 0.15s var(--ease) both;
 }
 .reward-share h3 { font: 600 22px/1.2 var(--display); }
 @keyframes share-in { from { opacity: 0; transform: translateY(12px); } }
+@media (min-width: 761px) {
+  .reward:has(.vertical) { width: min(760px, calc(100vw - 48px)); }
+  .reward-body:has(.vertical) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'video head' 'video share';
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s4); align-items: start;
+  }
+  .reward-body:has(.vertical) .reward-video { height: min(72dvh, 600px); }
+  .reward-body:has(.vertical) .reward-share { align-self: end; }
+}
+@media (max-width: 760px) {
+  .reward-body { padding: var(--s2); gap: 12px; }
+  .reward h2 { font-size: 22px; }
+  .reward-head p, .reward-share p { font-size: 14px; }
+  .reward-share { padding: var(--s2); }
+  .reward-share h3 { font-size: 18px; }
+}
+/* short phones (iPhone SE): a smaller video keeps the whole popup on one screen */
+@media (max-width: 760px) and (max-height: 700px) {
+  .reward-video.vertical { height: 44dvh; }
+}
 .share-wa {
   appearance: none; border: 0; cursor: pointer; align-self: flex-start; margin-top: 8px;
   display: inline-flex; align-items: center; gap: 10px;
@@ -371,6 +392,8 @@ main { flex: 1; padding-bottom: var(--s7); }
 
 /* buttons, notices, chips */
 .btn-primary, .btn-danger, .btn-quiet { appearance: none; border: 0; cursor: pointer; border-radius: 999px; font: 600 15px/1 var(--text); padding: 14px 24px; text-decoration: none; display: inline-flex; align-items: center; }
+.btn-quiet.btn-sm { padding: 10px 14px; font-size: 14px; }
+.btn-quiet:hover { background: #ece2d4; }
 .btn-primary { background: var(--action); color: #fff; align-self: flex-start; }
 .btn-primary:hover { background: var(--action-press); }
 .btn-primary:disabled { opacity: 0.6; cursor: progress; }
