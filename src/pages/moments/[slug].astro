@@ -41,10 +41,12 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
       </article>
     </div>
     {more.length > 0 && (
-      <section class="more">
-        <h2>More moments</h2>
-        <div class="grid">{more.map((p) => <Card post={p} />)}</div>
-      </section>
+      <div class="grid">
+        <section class="more span-8 start-3">
+          <h2>More moments</h2>
+          <div class="grid">{more.map((p) => <Card post={p} />)}</div>
+        </section>
+      </div>
     )}
   </div>
 </Base>

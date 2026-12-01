@@ -4,23 +4,16 @@ import { Image } from 'astro:assets';
 
 interface Props { post: CollectionEntry<'posts'> }
 const { post } = Astro.props;
-const href = `/moments/${post.id}/`;
-const kind = post.data.kind === 'saying' ? 'Saying' : 'Prayer';
+const { image, reference, quote } = post.data;
 ---
-<article class="card tile span-6">
-  <a class="card-img" href={href} tabindex="-1" aria-hidden="true">
-    {post.data.image
-      ? <Image src={post.data.image} alt="" width={480} height={720} fit="cover" loading="lazy" />
-      : <span class="img-fallback"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg></span>}
-  </a>
-  <div class="card-body">
-    <p class="meta"><span class="kind">{kind}</span> · {post.data.reference}</p>
-    <a class="quote" href={href}>“{post.data.quote}”</a>
-    <div class="card-foot">
-      <a class="read" href={href} aria-label={`Open ${post.data.title}`}>
-        Open
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-  </div>
-</article>
+<a class="tile span-6" href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`}>
+  {image
+    ? <Image src={image} alt="" width={600} height={900} fit="cover" loading="lazy" />
+    : (
+      /* until a photo is added, the tile shows the words instead */
+      <span class="tile-fallback" aria-hidden="true">
+        <span class="tile-ref">{reference}</span>
+        <span class="tile-quote">“{quote}”</span>
+      </span>
+    )}
+</a>
