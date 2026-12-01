@@ -251,6 +251,31 @@ main { flex: 1; padding-bottom: var(--s7); }
 .reward-close:hover { background: #3a3632; }
 .reward form { align-self: flex-end; }
 @media (max-width: 760px) { .reward-body { padding: var(--s3) var(--s2) var(--s2); } }
+.reward-hint { font-size: 14px; }
+.reward-hint[hidden], .reward-share[hidden] { display: none; }
+.reward-share {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: var(--s3); border-radius: 16px; background: var(--ground);
+  animation: share-in 0.6s var(--ease);
+}
+.reward-share h3 { font: 600 22px/1.2 var(--display); }
+@keyframes share-in { from { opacity: 0; transform: translateY(12px); } }
+.share-wa {
+  appearance: none; border: 0; cursor: pointer; align-self: flex-start; margin-top: 8px;
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 600 16px/1 var(--text); padding: 16px 26px; border-radius: 999px;
+  background: #1fa855; color: #fff; /* WhatsApp-style green so the destination is obvious */
+  box-shadow: 0 8px 20px -8px rgb(31 168 85 / 0.6);
+  animation: glow-wa 2.4s ease-out infinite;
+  transition: transform 0.3s var(--ease), background-color 0.2s;
+}
+.share-wa:hover { background: #178f47; }
+.share-wa:active { transform: scale(0.95); }
+@keyframes glow-wa {
+  0% { box-shadow: 0 0 0 0 rgb(31 168 85 / 0.45), 0 8px 20px -8px rgb(31 168 85 / 0.6); }
+  70%, 100% { box-shadow: 0 0 0 14px rgb(31 168 85 / 0), 0 8px 20px -8px rgb(31 168 85 / 0.6); }
+}
+@media (max-width: 760px) { .share-wa { align-self: stretch; justify-content: center; } }
 /* ---------- page transitions ---------- */
 @view-transition { navigation: auto; }
 .bar { view-transition-name: bar; } /* header stays put while the page changes */

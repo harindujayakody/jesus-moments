@@ -47,11 +47,13 @@ Or connect this repo in Cloudflare Workers Builds with build command `npm run bu
 
 ## Amen button
 
-On each post the button reads "Click 3 Amen🙏" and counts down. Every click opens a copy of the post in a new tab and sends the old tab to `REDIRECT_URL`; the last click counts one Amen and shows the reward video. Set both at the top of `src/scripts/amen.js`:
+On each post the button reads "Click 3 Amen🙏" and counts down. Every click opens a copy of the post in a new tab and sends the old tab to `REDIRECT_URL`; the last click counts one Amen and shows the reward video. After the video, a Share on WhatsApp button sends the saying, reference and post link, then a random post the visitor hasn't finished opens (with its own 3-click countdown). Set both at the top of `src/scripts/amen.js`:
 
 ```js
 const REDIRECT_URL = 'https://google.com';
 const REWARD_VIDEO = ''; // YouTube link or '/reward.mp4' in public/; empty = placeholder
+const WATCH_SECONDS = 10; // YouTube/placeholder: share unlocks after this; MP4 unlocks when it ends
+const SHARE_MESSAGE = '🙏 “{quote}”\n— {reference}\n\nWatch this and say Amen:\n{url}';
 ```
 
 ## Reactions API

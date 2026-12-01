@@ -39,7 +39,7 @@ Rule: blue means "you can press this". Once an Amen is said it is no longer an a
 - **Tile (listing card)**: image only, 2:3, 24px radius (16 phone), uses the post's `cardImage`, whole tile links to the post; lifts and zooms slightly on hover. Without a photo it shows the reference and quote as text. Listing grid (`.tiles`): 4 columns above 900px, 2 columns below, full content width; order is shuffled on every page load. "More moments" on a post shows 4 random small tiles (4 across on desktop, 2 x 2 on phone).
 - **Post page**: reference as the h1 → reactions → 16:9 hero (`heroImage`) → reactions, all in the centred 8-column area. The hero reveals with a clip-path inset + slow scale settle. With no photo, a 16:9 placeholder with a cross keeps the space (the quote stays available to screen readers).
 - **Amen button** (single post only, one above and one below the hero, synced): solid blue pill reading "Click 3 Amen🙏", counting down to 1; each click does the tab-under. The last click counts one Amen and opens the reward popup. Idle button breathes a soft blue ring. Tap: pop scale, 12-spark burst, count slides in. Done state: ground + check + total.
-- **Reward popup**: centred `<dialog>`, 720px max, 24px radius, blurred dark backdrop, 16:9 video area (YouTube, MP4 or placeholder), ink Close pill. Rises in on open.
+- **Reward popup**: centred `<dialog>`, 720px max, 24px radius, blurred dark backdrop, 16:9 video area (YouTube, MP4 or placeholder), ink Close pill. Rises in on open. After the video, a share panel (ground tint) rises in with a WhatsApp-green pill that breathes; tapping it opens WhatsApp and moves to a new post.
 - **Header**: brand only, no menu. Posts link back to the home page ("All moments").
 
 ## Motion

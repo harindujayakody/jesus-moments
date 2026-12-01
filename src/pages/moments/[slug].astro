@@ -46,11 +46,23 @@ const hero = post.data.heroImage ?? post.data.cardImage;
         {post.body?.trim() && <div class="prose"><Content /></div>}
       </article>
     </div>
-    <dialog class="reward" id="reward" aria-labelledby="reward-title">
+    <dialog class="reward" id="reward" aria-labelledby="reward-title"
+      data-next={JSON.stringify(more.map((p) => p.id))}
+      data-quote={post.data.quote}
+      data-reference={post.data.reference}>
       <div class="reward-body">
         <h2 id="reward-title">Amen 🙏</h2>
         <p>Thank you for praying with us. Here is a moment for you.</p>
         <div class="reward-video" data-video></div>
+        <p class="reward-hint" data-hint>Watch to the end to share it.</p>
+        <div class="reward-share" data-share hidden>
+          <h3>Share this video</h3>
+          <p>Send it to someone on WhatsApp. Your next moment opens right after.</p>
+          <button type="button" class="share-wa" data-share-wa>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Share on WhatsApp
+          </button>
+        </div>
         <form method="dialog"><button class="reward-close">Close</button></form>
       </div>
     </dialog>

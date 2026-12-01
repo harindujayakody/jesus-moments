@@ -5,6 +5,10 @@ const REDIRECT_URL = 'https://google.com';
 // YouTube link or a file in /public (e.g. '/reward.mp4'); empty shows a placeholder
 const REWARD_VIDEO = '';
 const CLICKS = 3;
+// YouTube and the placeholder can't report "ended", so the share step unlocks after this many seconds
+const WATCH_SECONDS = 10;
+// WhatsApp message; {quote}, {reference} and {url} are filled in per post
+const SHARE_MESSAGE = '🙏 “{quote}”\n— {reference}\n\nWatch this and say Amen:\n{url}';
 
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
@@ -46,22 +50,49 @@ if (boxes.length) {
   // ---------- reward popup ----------
   const dialog = document.getElementById('reward');
   const holder = dialog?.querySelector('[data-video]');
+  const hint = dialog?.querySelector('[data-hint]');
+  const share = dialog?.querySelector('[data-share]');
+  let watchTimer;
+  const unlockShare = () => {
+    clearTimeout(watchTimer);
+    hint.hidden = true;
+    share.hidden = false;
+    share.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // short screens: bring the button into view
+  };
   const showReward = () => {
     store.del(REWARD);
     if (!dialog) return;
+    hint.hidden = false;
+    share.hidden = true;
     const yt = REWARD_VIDEO.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
     if (yt) {
       holder.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0" title="Reward video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     } else if (REWARD_VIDEO) {
       const v = Object.assign(document.createElement('video'), { src: REWARD_VIDEO, controls: true, autoplay: true, playsInline: true });
+      v.addEventListener('ended', unlockShare);
       holder.replaceChildren(v);
     } else {
       holder.innerHTML = '<p class="reward-placeholder">Your reward video will play here.</p>';
     }
+    if (!holder.querySelector('video')) watchTimer = setTimeout(unlockShare, WATCH_SECONDS * 1000);
     dialog.showModal();
   };
   dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // backdrop click
-  dialog?.addEventListener('close', () => holder.replaceChildren()); // stop the video
+  dialog?.addEventListener('close', () => { clearTimeout(watchTimer); holder.replaceChildren(); }); // stop the video
+
+  // share to WhatsApp, then open a new post (one this visitor hasn't finished yet, if any)
+  dialog?.querySelector('[data-share-wa]').addEventListener('click', () => {
+    const url = `${location.origin}/moments/${slug}/`;
+    const text = SHARE_MESSAGE
+      .replace('{quote}', dialog.dataset.quote)
+      .replace('{reference}', dialog.dataset.reference)
+      .replace('{url}', url);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    const others = JSON.parse(dialog.dataset.next || '[]');
+    const fresh = others.filter((s) => store.get(`amen-left:${s}`) !== '0');
+    const pool = fresh.length ? fresh : others;
+    if (pool.length) location.href = `/moments/${pool[Math.floor(Math.random() * pool.length)]}/`;
+  });
 
   paint();
   if (left === 0 && store.get(REWARD)) showReward();
