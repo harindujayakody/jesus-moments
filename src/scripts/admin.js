@@ -14,17 +14,33 @@ async function crop(file, w, h, type) {
   return blob.type === type ? blob : canvas.convertToBlob({ type: 'image/jpeg', quality: 0.82 });
 }
 
-// show a cropped preview as soon as a file is picked
-document.querySelectorAll('input[type=file][data-preview]').forEach((input) => {
-  input.addEventListener('change', () => {
-    const box = document.getElementById(input.dataset.preview);
+// image drop zones: click to choose, or drag a file onto them; show a cropped preview
+document.querySelectorAll('[data-drop]').forEach((drop) => {
+  const input = drop.querySelector('input[type=file]');
+  const area = drop.querySelector('.drop-area');
+  const preview = drop.querySelector('[data-preview]');
+  const show = () => {
     const file = input.files?.[0];
-    box.replaceChildren();
+    preview.replaceChildren();
+    drop.toggleAttribute('data-filled', Boolean(file));
     if (!file) return;
     const img = new Image();
     img.src = URL.createObjectURL(file);
     img.alt = '';
-    box.append(img);
+    preview.append(img);
+  };
+  input.addEventListener('change', show);
+  area.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+  area.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  area.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('is-over');
+    const file = [...(e.dataTransfer?.files ?? [])].find((f) => f.type.startsWith('image/'));
+    if (!file) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    show();
   });
 });
 
@@ -51,7 +67,7 @@ form?.addEventListener('submit', async (e) => {
     const res = await fetch('/admin/', { method: 'POST', body: data });
     const out = await res.json().catch(() => ({ error: 'Upload failed. Are you still signed in?' }));
     if (!res.ok || !out.ok) throw new Error(out.error || 'Upload failed.');
-    location.href = '/admin/?msg=created';
+    location.href = '/admin/?view=posts&msg=created';
   } catch (err) {
     error.textContent = err.message || 'Something went wrong. Try again.';
     submit.disabled = false;

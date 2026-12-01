@@ -28,6 +28,14 @@ export const LABELS = {
   share_message: ['WhatsApp message', '{url}, {quote} and {reference} are filled in. *bold*, _italic_.'],
 };
 
+// how /admin groups the settings; "half" fields sit two to a row on wide screens
+export const GROUPS = [
+  { title: 'Amen button', help: 'The button on every post.', keys: ['button_text', 'clicks', 'redirect_url'], half: ['clicks'] },
+  { title: 'Reward popup', help: 'Shown after the last Amen click.', keys: ['popup_title', 'popup_text', 'default_video', 'watch_seconds'], half: ['watch_seconds'] },
+  { title: 'WhatsApp share', help: 'Shown after the video.', keys: ['share_title', 'share_text', 'share_button_text', 'share_message'], half: [] },
+];
+export const TEXTAREAS = ['popup_text', 'share_text', 'share_message'];
+
 export async function loadSettings(db) {
   const { results } = await db.prepare('SELECT key, value FROM settings').all();
   return { ...DEFAULTS, ...Object.fromEntries(results.map((r) => [r.key, r.value])) };
