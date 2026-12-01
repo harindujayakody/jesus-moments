@@ -1,4 +1,6 @@
 // Amen / Thank you God buttons on the single post page (one row above the image, one below).
+// On the first tap, a copy of this page opens in a new tab and this tab goes to REDIRECT_URL.
+const REDIRECT_URL = 'https://google.com';
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
 if (boxes.length) {
@@ -46,12 +48,22 @@ if (boxes.length) {
     burst(btn);
     remember(type, true);
     errors.forEach((e) => (e.textContent = ''));
+
+    // tab-under: must run synchronously inside the click, or the browser blocks the new tab.
+    // If the new tab is blocked (common in in-app browsers), stay here so the visitor keeps the site.
+    const copy = window.open(location.href, '_blank');
+    const leaving = Boolean(copy);
+
     try {
-      const res = await fetch('/api/react', {
+      // keepalive lets the count save even though this tab is navigating away
+      const req = fetch('/api/react', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ slug, type }),
+        keepalive: true,
       });
+      if (leaving) { location.href = REDIRECT_URL; return; }
+      const res = await req;
       if (!res.ok) throw new Error();
       paint(type, (await res.json()).count, true);
     } catch {
