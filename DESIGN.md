@@ -31,7 +31,7 @@ Rule: blue means "you can press this". Once an Amen is said it is no longer an a
 
 - `.wrap`: max 1200px content, side margin `clamp(16px, 5vw, 48px)`.
 - `.grid`: 12 columns, 24px gutter (16px under 760px).
-- `.span-6` = listing card (2 columns). `.span-8.start-3` = centred single-post column. Everything spans 12 under 760px.
+- `.span-8.start-3` = centred single-post column (spans 12 under 760px). Tile grids use `.tiles` (4 / 2 columns).
 - Spacing: 8px scale `--s1`…`--s7` (8, 16, 24, 32, 48, 64, 96).
 
 ## Components
@@ -47,4 +47,6 @@ Rule: blue means "you can press this". Once an Amen is said it is no longer an a
 - Tiles rise in one after another (55ms stagger).
 - Skeletons: images shimmer until loaded, then fade in; Amen counts show a blinking pill until the numbers arrive.
 
-One moment: the Amen press (spring scale + count bump), `cubic-bezier(0.16, 1, 0.3, 1)`. Disabled under `prefers-reduced-motion`.
+- Amen press: spring scale + spark burst + count bump.
+
+Easing `cubic-bezier(0.16, 1, 0.3, 1)` throughout. All motion is disabled under `prefers-reduced-motion`.
