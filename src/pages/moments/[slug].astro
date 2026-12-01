@@ -6,11 +6,11 @@ import Reactions from '../../components/Reactions.astro';
 import Card from '../../components/Card.astro';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return posts.map((post, i) => ({
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
     params: { slug: post.id },
-    // two neighbours as "more moments", wrapping around the list
-    props: { post, more: [posts[(i + 1) % posts.length], posts[(i + 2) % posts.length]].filter((p) => p.id !== post.id) },
+    // every other post is rendered; a script keeps two at random
+    props: { post, more: posts.filter((p) => p.id !== post.id) },
   }));
 }
 
@@ -44,7 +44,18 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
       <div class="grid">
         <section class="more span-8 start-3">
           <h2>More moments</h2>
-          <div class="tiles tiles-2">{more.map((p) => <Card post={p} />)}</div>
+          <div class="tiles tiles-2" id="more">{more.map((p) => <Card post={p} />)}</div>
+          {/* keep two random tiles, before first paint (removed ones never load their images) */}
+          <script is:inline>
+            (() => {
+              const items = [...document.getElementById('more').children];
+              for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+              }
+              items.slice(2).forEach((el) => el.remove());
+            })();
+          </script>
         </section>
       </div>
     )}
