@@ -6,9 +6,9 @@ interface Props { post: CollectionEntry<'posts'> }
 const { post } = Astro.props;
 const { image, reference, quote } = post.data;
 ---
-<a class="tile"href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`}>
+<a class="tile" href={`/moments/${post.id}/`} aria-label={`${reference}: ${quote}`} style={`view-transition-name: m-${post.id}`}>
   {image
-    ? <Image src={image} alt="" width={600} height={900} fit="cover" loading="lazy" />
+    ? <Image src={image} alt="" width={600} height={900} fit="cover" loading="lazy" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
     : (
       /* until a photo is added, the tile shows the words instead */
       <span class="tile-fallback" aria-hidden="true">

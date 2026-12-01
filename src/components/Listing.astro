@@ -33,6 +33,7 @@ const posts = await getCollection('posts', (p) =>
           const j = Math.floor(Math.random() * (i + 1));
           [items[i], items[j]] = [items[j], items[i]];
         }
+        items.forEach((el, i) => el.style.setProperty('--i', i)); // stagger the entrance
         grid.append(...items);
       })();
     </script>

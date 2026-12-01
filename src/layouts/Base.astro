@@ -22,6 +22,12 @@ const tabs = [
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#f6efe6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // js: images start hidden behind a skeleton and fade in on load (no-JS visitors just see them)
+      document.documentElement.classList.add('js');
+      // vt: arrived through a page transition, so skip on-load entrances that would fight the morph
+      addEventListener('pagereveal', (e) => { if (e.viewTransition) document.documentElement.classList.add('vt'); });
+    </script>
   </head>
   <body>
     <header class="bar">

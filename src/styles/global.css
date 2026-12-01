@@ -113,7 +113,6 @@ main { flex: 1; padding-bottom: var(--s7); }
 }
 /* tile grid: 4 columns on desktop, 2 on tablet and phone */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
-.tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* listing tile: the 2:3 image is the whole card */
 .tile {
@@ -127,7 +126,7 @@ main { flex: 1; padding-bottom: var(--s7); }
   transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
 }
 .tile:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(60 40 20 / 0.05), 0 22px 40px -18px rgb(60 40 20 / 0.28); }
-.tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s var(--ease); }
+.tile img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s var(--ease), opacity 0.6s var(--ease); }
 .tile:hover img { transform: scale(1.04); }
 .tile-fallback {
   display: flex; flex-direction: column; gap: var(--s2);
@@ -241,6 +240,49 @@ main { flex: 1; padding-bottom: var(--s7); }
   .post-hero { border-radius: 16px; }
   .post-quote { font-size: 19px; padding: 20px; }
 }
+/* ---------- page transitions ---------- */
+@view-transition { navigation: auto; }
+.bar { view-transition-name: bar; } /* header stays put while the page changes */
+::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: var(--ease); }
+::view-transition-old(root) { animation: vt-out 0.22s ease-in both; }
+::view-transition-new(root) { animation: vt-in 0.5s var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+/* arriving through a transition: the morph already moves the hero, so skip its own entrance */
+.vt .post-hero, .vt .post-hero img { animation: none; }
+
+/* tiles rise in one after another */
+.tiles .tile { animation: tile-in 0.7s var(--ease) backwards; animation-delay: min(calc(var(--i, 0) * 55ms), 660ms); }
+@keyframes tile-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+
+/* ---------- skeletons ---------- */
+.tile, .post-hero { position: relative; }
+.js .tile:has(img)::before,
+.js .post-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, #efe4d6 30%, #fbf6ef 50%, #efe4d6 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.js .tile:has(img.in)::before, .js .post-hero:has(img.in)::before { display: none; }
+.js .tile img:not(.in), .js .post-hero img:not(.in) { opacity: 0; }
+.post-hero img { position: relative; transition: opacity 0.6s var(--ease); }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+/* count placeholder until the numbers arrive */
+.reactions.loading .count:empty {
+  display: inline-block; width: 16px; height: 10px; border-radius: 5px;
+  background: currentColor; opacity: 0.3; animation: blink 0.9s ease-in-out infinite alternate;
+}
+@keyframes blink { to { opacity: 0.1; } }
+
+/* related posts: 4 small tiles on desktop, 2 x 2 on phones */
+.more .tile { border-radius: 16px; }
+.more .tile-fallback { padding: 14px; gap: 8px; }
+.more .tile-ref { font-size: 12px; }
+.more .tile-quote { font-size: 14px; -webkit-line-clamp: 9; }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

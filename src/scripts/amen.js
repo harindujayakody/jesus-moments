@@ -35,7 +35,8 @@ if (boxes.length) {
   fetch(`/api/react?slug=${encodeURIComponent(slug)}`)
     .then((r) => (r.ok ? r.json() : {}))
     .then((counts) => ['amen', 'thanks'].forEach((t) => paint(t, counts[t] || 0, said(t))))
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => boxes.forEach((b) => b.classList.remove('loading'))); // end the count skeleton
 
   buttons.forEach((btn) => btn.addEventListener('click', async () => {
     if (btn.getAttribute('aria-pressed') === 'true') return;

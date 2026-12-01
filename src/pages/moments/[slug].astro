@@ -30,12 +30,12 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
         <Reactions slug={post.id} />
         {post.data.image
           ? (
-            <div class="post-hero">
+            <div class="post-hero" style={`view-transition-name: m-${post.id}`}>
               {/* the photo carries the words, so its alt text is the saying itself */}
-              <Image src={post.data.image} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" />
+              <Image src={post.data.image} alt={post.data.imageAlt ?? post.data.quote} width={1280} height={720} fit="cover" loading="eager" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
             </div>
           )
-          : <blockquote class="card post-quote">“{post.data.quote}”</blockquote>}
+          : <blockquote class="card post-quote" style={`view-transition-name: m-${post.id}`}>“{post.data.quote}”</blockquote>}
         <Reactions slug={post.id} />
         {post.body?.trim() && <div class="prose"><Content /></div>}
       </article>
@@ -44,8 +44,8 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
       <div class="grid">
         <section class="more span-8 start-3">
           <h2>More moments</h2>
-          <div class="tiles tiles-2" id="more">{more.map((p) => <Card post={p} />)}</div>
-          {/* keep two random tiles, before first paint (removed ones never load their images) */}
+          <div class="tiles" id="more">{more.map((p) => <Card post={p} />)}</div>
+          {/* keep four random tiles, before first paint (removed ones never load their images) */}
           <script is:inline>
             (() => {
               const items = [...document.getElementById('more').children];
@@ -53,7 +53,8 @@ const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
                 const j = Math.floor(Math.random() * (i + 1));
                 [items[i], items[j]] = [items[j], items[i]];
               }
-              items.slice(2).forEach((el) => el.remove());
+              items.slice(4).forEach((el) => el.remove());
+              items.slice(0, 4).forEach((el, i) => { el.style.setProperty('--i', i); document.getElementById('more').append(el); });
             })();
           </script>
         </section>
