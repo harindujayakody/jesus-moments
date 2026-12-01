@@ -130,16 +130,17 @@ main { flex: 1; padding-bottom: var(--s7); }
 .empty { color: var(--ink-soft); }
 
 /* ---------- Amen / Thank you God buttons ---------- */
-.reactions { display: flex; flex-wrap: wrap; gap: 12px; }
+.reactions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .react {
   appearance: none;
   position: relative;
   border: 2px solid var(--action);
   cursor: pointer;
-  font: 600 16px/1 var(--text);
-  display: inline-flex; align-items: center; gap: 8px;
-  min-height: 52px;
-  padding: 12px 22px;
+  font: 600 20px/1 var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 64px;
+  min-width: 300px;
+  padding: 18px 44px;
   border-radius: 999px;
   background: var(--action);
   color: var(--action-ink);
@@ -172,7 +173,7 @@ main { flex: 1; padding-bottom: var(--s7); }
   from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
   to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.3); opacity: 0; }
 }
-.react-error { color: var(--error); font-size: 14px; flex-basis: 100%; }
+.react-error { color: var(--error); font-size: 14px; flex-basis: 100%; text-align: center; }
 .react-error:empty { display: none; }
 /* highlight: a soft ring breathes out of each button until it is tapped */
 .react:not([aria-pressed='true']) { animation: glow 2.6s ease-out infinite; }
@@ -186,7 +187,11 @@ main { flex: 1; padding-bottom: var(--s7); }
 .back { font: 500 15px/1 var(--display); text-decoration: none; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s4); }
 .back:hover { color: var(--ink); }
 .post { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s4); }
-.post h1 { font: 600 clamp(32px, 4.5vw, 48px)/1.1 var(--display); letter-spacing: -0.02em; }
+.post h1 { font: 600 clamp(32px, 4.5vw, 48px)/1.1 var(--display); letter-spacing: -0.02em; text-align: center; }
+/* desktop: size the 16:9 image to the screen height so both Amen buttons stay in the first view */
+@media (min-width: 761px) {
+  .post .post-hero { width: min(100%, max(420px, calc((100svh - 430px) * 16 / 9))); align-self: center; }
+}
 .post-hero {
   aspect-ratio: 16 / 9;
   border-radius: var(--radius);
@@ -215,15 +220,15 @@ main { flex: 1; padding-bottom: var(--s7); }
   .tile-quote { -webkit-line-clamp: 7; font-size: 15px; }
   /* two equal buttons side by side, never wrapping */
   .reactions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .react { font-size: 16px; padding: 12px 18px; justify-content: center; white-space: nowrap; min-height: 52px; }
+  .react { font-size: 19px; padding: 14px 20px; white-space: nowrap; min-height: 60px; min-width: 0; }
   .react[aria-pressed='true'] .tick { display: none; }
   .react-error { grid-column: 1 / -1; }
   .head { padding-block: var(--s5) var(--s4); }
   /* post page: keep the quote and buttons close to the first screen */
   .bar { padding-block: var(--s2); }
   .back { margin-top: 4px; }
-  .post { gap: var(--s2); padding-top: var(--s2); }
-  .post h1 { font-size: 30px; }
+  .post { gap: 12px; padding-top: 12px; }
+  .post h1 { font-size: 28px; }
   .post-hero { border-radius: 16px; }
 }
 /* ---------- reward popup ---------- */
