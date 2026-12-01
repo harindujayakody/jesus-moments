@@ -3,6 +3,8 @@
   "name": "jesus-moments",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  "account_id": "0426aaf804f668559bbdf8522547f783",
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -13,8 +15,12 @@
     {
       "binding": "DB",
       "database_name": "jesus-moments",
-      "database_id": "c51c46a2-e3ad-4f82-8d61-4e1c19cef46d"
+      "database_id": "fbeccd93-17d7-41a9-8f1d-3873b953d89b"
     }
+  ],
+  "routes": [
+    { "pattern": "miracle7.online", "custom_domain": true },
+    { "pattern": "www.miracle7.online", "custom_domain": true }
   ],
   "observability": { "enabled": true }
 }

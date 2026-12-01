@@ -36,6 +36,8 @@ npm test           # Amen API tests
 
 ## Deploy
 
+Live at https://miracle7.online (also https://jesus-moments.fbencrypt.workers.dev). Cloudflare account and D1 database ids are in `wrangler.jsonc`.
+
 ```sh
 npm run deploy     # build, apply D1 migrations, deploy the Worker
 ```
