@@ -1,6 +1,7 @@
 // Site settings editable in /admin. Stored in D1 (table `settings`); these are the defaults.
 export const DEFAULTS = {
-  button_text: 'Click *Amen* for Good News ✝️❤️', // *word* shows bold
+  button_text: 'Click *Amen* for Good News ✝️❤️', // top (blue) button; *word* shows bold
+  bottom_button_text: 'Thank You Lord! ✝️❤️', // red button in the bottom row (also counts as Amen)
   clicks: '2', // Amen clicks; the last one shares to WhatsApp
   redirect_url: 'https://google.com', // where the old tab goes on each click before the last
   reset_minutes: '3', // a visitor's Amen progress on a post is forgotten this long after their last click
@@ -11,7 +12,8 @@ export const DEFAULTS = {
 };
 
 export const LABELS = {
-  button_text: ['Amen button text', 'Wrap a word in *stars* to make it bold.'],
+  button_text: ['Top button text (blue)', 'Wrap a word in *stars* to make it bold.'],
+  bottom_button_text: ['Bottom button text (red)', 'Next to the WhatsApp button. Works the same as the top button.'],
   clicks: ['Amen clicks', 'The last click opens WhatsApp to share; the ones before open the redirect link.'],
   redirect_url: ['Redirect link', 'Where the old tab goes on each Amen click before the last.'],
   reset_minutes: ['Reset after (minutes)', 'After this long, a visitor can Amen the same post again. 0 = never.'],
@@ -22,7 +24,7 @@ export const LABELS = {
 
 // how /admin groups the settings; "half" fields sit two to a row on wide screens
 export const GROUPS = [
-  { title: 'Amen button', help: 'The red button on every post.', keys: ['button_text', 'clicks', 'reset_minutes', 'redirect_url'], half: ['clicks', 'reset_minutes'] },
+  { title: 'Amen buttons', help: 'The blue button above the image and the red one below it.', keys: ['button_text', 'bottom_button_text', 'clicks', 'reset_minutes', 'redirect_url'], half: ['clicks', 'reset_minutes'] },
   { title: 'WhatsApp', help: 'The share message and the green button.', keys: ['whatsapp_button_text', 'whatsapp_link', 'share_message'], half: [] },
 ];
 export const TEXTAREAS = ['share_message'];
@@ -46,7 +48,7 @@ export function cleanSettings(form) {
   if (!/^https?:\/\//i.test(values.redirect_url)) return { error: 'Redirect link must start with https:// or http://' };
   if (values.whatsapp_link && !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com|www\.whatsapp\.com|wa\.me)\//i.test(values.whatsapp_link)) return { error: 'Green button link must be a WhatsApp link (whatsapp.com, chat.whatsapp.com or wa.me).' };
   if (!values.whatsapp_button_text) return { error: 'Green button text cannot be empty.' };
-  if (!values.button_text) return { error: 'Amen button text cannot be empty.' };
+  if (!values.button_text || !values.bottom_button_text) return { error: 'Button texts cannot be empty.' };
   return { values };
 }
 

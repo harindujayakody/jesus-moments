@@ -41,7 +41,7 @@ const config = JSON.stringify({
     <div class="grid">
       <article class="post span-8 start-3">
         <h1>{post.title}</h1>
-        <Reactions slug={post.slug} text={settings.button_text} />
+        <Reactions slug={post.slug} text={settings.button_text} tone="blue" />
         {hero
           ? (
             <div class="post-hero" style={`view-transition-name: m-${post.slug}`}>
@@ -56,7 +56,7 @@ const config = JSON.stringify({
               <p class="sr-only">{post.quote}</p>
             </div>
           )}
-        <Reactions slug={post.slug} text={settings.button_text} whatsapp={settings.whatsapp_button_text} />
+        <Reactions slug={post.slug} text={settings.bottom_button_text} tone="red" whatsapp={settings.whatsapp_button_text} />
       </article>
     </div>
     <script type="application/json" id="amen-config" set:html={config} />

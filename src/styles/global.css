@@ -141,23 +141,26 @@ main { flex: 1; padding-bottom: var(--s7); }
 /* each button sets its colour as --btn / --btn-press / --btn-rgb (for the glow) */
 .reactions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .react {
-  --btn: #c8202f; --btn-press: #a51826; --btn-rgb: 200 32 47; /* Amen: red, white text 5.6:1 */
+  --btn: #c8202f; --btn-press: #a51826; --btn-rgb: 200 32 47; /* red (default), white text 5.6:1 */
   appearance: none;
   position: relative;
   border: 2px solid var(--btn);
   cursor: pointer;
-  font: 400 20px/1.15 var(--text); /* only the *word* in the label is bold */
+  font: 400 17px/1.15 var(--text); /* only the *word* in the label is bold */
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 64px;
-  min-width: 300px;
-  padding: 16px 40px;
+  min-height: 56px;
+  min-width: 260px;
+  padding: 12px 32px;
   border-radius: 999px;
   background: var(--btn);
   color: #fff;
   text-align: center;
   transition: transform 0.35s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.react.wa { --btn: #128a44; --btn-press: #0d6e36; --btn-rgb: 18 138 68; font-weight: 600; } /* WhatsApp: green, 4.6:1 */
+.react.green { --btn: #128a44; --btn-press: #0d6e36; --btn-rgb: 18 138 68; } /* green, white text 4.6:1 */
+.react.blue { --btn: #2563eb; --btn-press: #1d4fc4; --btn-rgb: 37 99 235; } /* blue, white text 5.2:1 */
+.react.wa { font-weight: 600; }
+.wa-icon { width: 1.25em; height: 1.25em; flex: none; } /* WhatsApp logo at text size */
 .react:hover { background: var(--btn-press); border-color: var(--btn-press); }
 .react:active { transform: scale(0.94); }
 .react .tick { display: none; }
@@ -193,7 +196,7 @@ main { flex: 1; padding-bottom: var(--s7); }
 }
 /* bottom row: Amen + WhatsApp side by side, equal width */
 .reactions.pair { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 720px; justify-self: center; align-self: center; }
-.reactions.pair .react { min-width: 0; padding: 14px 20px; font-size: 18px; }
+.reactions.pair .react { min-width: 0; padding: 12px 18px; }
 
 /* ---------- single post ---------- */
 .back { font: 500 15px/1 var(--display); text-decoration: none; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s4); }
@@ -233,11 +236,10 @@ main { flex: 1; padding-bottom: var(--s7); }
   .tile-quote { -webkit-line-clamp: 7; font-size: 15px; }
   /* two equal buttons side by side, never wrapping */
   .reactions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .react { font-size: 19px; padding: 14px 20px; white-space: nowrap; min-height: 60px; min-width: 0; }
+  .react { font-size: 16px; padding: 12px 18px; white-space: nowrap; min-height: 52px; min-width: 0; }
   /* bottom pair on phones: two equal halves, text may wrap to two lines */
   .reactions.pair { gap: 8px; }
-  .reactions.pair .react { white-space: normal; font-size: 15px; line-height: 1.25; padding: 10px 12px; min-height: 64px; gap: 6px; }
-  .reactions.pair .react svg { width: 18px; height: 18px; }
+  .reactions.pair .react { white-space: normal; font-size: 15px; line-height: 1.25; padding: 10px 12px; min-height: 52px; gap: 6px; }
   .react[aria-pressed='true'] .tick { display: none; }
   .react-error { grid-column: 1 / -1; }
   .head { padding-block: var(--s5) var(--s4); }
