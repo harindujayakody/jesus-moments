@@ -26,6 +26,20 @@ The file name is the URL: `/moments/<slug>/`. Newest `date` shows first.
 
 Put photos in `src/content/posts/images/`. Each post can have two: `cardImage` (2:3, e.g. 1200x1800) for the front-page card and `heroImage` (16:9, e.g. 1920x1080) for the post page. They are resized to WebP automatically (and center-cropped if the shape is off). If you give only one, it is used for both. Posts without any image show the saying as text.
 
+## Social share image
+
+- Front page (and posts without a hero): `public/og.jpg`, 1200x630, designed in `og/og-card.html` from `og/source.webp`.
+- Each post: its `heroImage` (or `cardImage`), turned into a 1200x675 JPEG at build time.
+
+To change the card, edit `og/og-card.html`, then re-render it with Edge or Chrome and convert to JPEG:
+
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=4000 --screenshot="$PWD\og\og.png" ("file:///" + ("$PWD\og\og-card.html" -replace '\\','/' -replace ' ','%20'))
+ffmpeg -y -i og/og.png -q:v 3 public/og.jpg
+```
+
+WhatsApp and Facebook cache previews; after changing an image, re-scrape the URL in the Facebook Sharing Debugger.
+
 ## Run locally
 
 ```sh

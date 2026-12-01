@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Reactions from '../../components/Reactions.astro';
 import Card from '../../components/Card.astro';
@@ -17,8 +17,14 @@ export async function getStaticPaths() {
 const { post, more } = Astro.props;
 const { Content } = await render(post);
 const hero = post.data.heroImage ?? post.data.cardImage;
+// share image: the post's hero as a 1200x675 JPEG (JPEG for WhatsApp/Facebook); no hero -> the front-page card
+const og = hero ? await getImage({ src: hero, width: 1200, height: 675, fit: 'cover', format: 'jpeg', quality: 82 }) : undefined;
 ---
-<Base title={post.data.reference} description={`${post.data.quote} (${post.data.reference})`}>
+<Base
+  title={post.data.reference}
+  description={`${post.data.quote} (${post.data.reference})`}
+  image={og?.src}
+  imageSize={og ? [1200, 675] : undefined}>
   <div class="wrap">
     <a class="back" href="/">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
