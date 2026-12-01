@@ -54,17 +54,32 @@ if (configEl && boxes.length) {
   const dialog = document.getElementById('reward');
   const holder = dialog.querySelector('[data-video]');
 
-  const showReward = () => {
+  // Autoplay: browsers only allow sound right after a tap. Opened from an Amen tap -> play with sound;
+  // opened on page load (the new tab) -> play muted, with a "Tap for sound" button over the video.
+  const showReward = (fromTap = false) => {
     store.del(REWARD);
     const id = String(cfg.video || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/)?.[1];
     holder.classList.toggle('vertical', /shorts\//.test(cfg.video || ''));
     if (id) {
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${fromTap ? 0 : 1}&playsinline=1&rel=0&enablejsapi=1`;
       f.title = 'Reward video';
       f.allow = 'autoplay; encrypted-media; picture-in-picture';
       f.allowFullscreen = true;
       holder.replaceChildren(f);
+      if (!fromTap) {
+        const sound = document.createElement('button');
+        sound.type = 'button';
+        sound.className = 'tap-sound';
+        sound.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Tap for sound';
+        sound.addEventListener('click', () => {
+          const cmd = (func) => f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+          cmd('unMute');
+          cmd('playVideo');
+          sound.remove();
+        });
+        holder.append(sound);
+      }
     } else {
       holder.innerHTML = '<p class="reward-placeholder">Your reward video will play here.</p>';
     }
@@ -132,7 +147,7 @@ if (configEl && boxes.length) {
           btn.closest('[data-reactions]').querySelector('.react-error').textContent =
             'Your Amen didn’t go through. Check your connection and try again.';
         });
-      if (left === 0) showReward();
+      if (left === 0) showReward(true); // straight from the tap, so sound is allowed
     }
   }));
 }

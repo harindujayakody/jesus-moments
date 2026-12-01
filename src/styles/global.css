@@ -277,7 +277,18 @@ main { flex: 1; padding-bottom: var(--s7); }
 .reward-head { grid-area: head; display: flex; flex-direction: column; gap: 6px; }
 .reward h2 { font: 600 28px/1.2 var(--display); }
 .reward p { color: var(--ink-soft); }
-.reward-video { grid-area: video; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
+.reward-video { grid-area: video; position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
+/* muted autoplay: one tap turns the sound on */
+.tap-sound {
+  position: absolute; left: 50%; bottom: 18%; translate: -50% 0; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  border: 0; cursor: pointer; border-radius: 999px; padding: 12px 18px;
+  font: 600 15px/1 var(--text); color: var(--ink); background: #fff;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  animation: tap-pulse 1.8s ease-in-out infinite;
+}
+.tap-sound:hover { background: var(--ground); }
+@keyframes tap-pulse { 50% { scale: 1.06; } }
 .reward-video iframe, .reward-video video { width: 100%; height: 100%; border: 0; display: block; }
 /* YouTube Shorts are vertical: 9:16 box, centred, sized by the screen height */
 .reward-video.vertical { aspect-ratio: 9 / 16; height: min(52dvh, 520px); width: auto; justify-self: center; }
