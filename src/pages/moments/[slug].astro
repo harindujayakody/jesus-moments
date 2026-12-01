@@ -1,0 +1,52 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AmenButton from '../../components/AmenButton.astro';
+import Card from '../../components/Card.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // two neighbours as "more moments", wrapping around the list
+    props: { post, more: [posts[(i + 1) % posts.length], posts[(i + 2) % posts.length]].filter((p) => p.id !== post.id) },
+  }));
+}
+
+const { post, more } = Astro.props;
+const { Content } = await render(post);
+const kind = post.data.kind === 'saying' ? 'Saying' : 'Prayer';
+const tab = post.data.kind === 'saying' ? 'sayings' : 'prayers';
+---
+<Base title={post.data.title} description={`${post.data.quote} (${post.data.reference})`} tab={tab}>
+  <div class="wrap">
+    <a class="back" href={`/${tab}/`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All {tab}
+    </a>
+    <div class="grid">
+      <header class="post-head span-8 start-3">
+        <p class="meta"><span class="kind">{kind}</span> · {post.data.reference}</p>
+        <h1>{post.data.title}</h1>
+      </header>
+      <article class="card post-card span-8 start-3">
+        <figure>
+          <blockquote>“{post.data.quote}”</blockquote>
+          <figcaption style="margin-top:16px"><cite>{post.data.reference}, KJV</cite></figcaption>
+        </figure>
+        {post.body?.trim() && <div class="prose"><Content /></div>}
+        <div class="respond">
+          <AmenButton slug={post.id} large />
+          <p>Tap Amen if this speaks to you today.</p>
+          <p class="amen-error" role="status" aria-live="polite" data-amen-error></p>
+        </div>
+      </article>
+    </div>
+    {more.length > 0 && (
+      <section class="more">
+        <h2>More moments</h2>
+        <div class="grid">{more.map((p) => <Card post={p} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

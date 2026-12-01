@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; tab?: 'all' | 'sayings' | 'prayers' }
+const { title, description = 'Sayings of Jesus and prayers. Read one, say Amen.', tab } = Astro.props;
+const pageTitle = title ? `${title} · Jesus Moments` : 'Jesus Moments';
+const tabs = [
+  { id: 'all', label: 'All', href: '/' },
+  { id: 'sayings', label: 'Sayings', href: '/sayings/' },
+  { id: 'prayers', label: 'Prayers', href: '/prayers/' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f6efe6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>
+          Jesus Moments
+        </a>
+        <nav class="tabs" aria-label="Browse">
+          {tabs.map((t) => <a href={t.href} aria-current={tab === t.id ? 'page' : undefined}>{t.label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <span>Jesus Moments</span>
+        <span>Scripture quotations from the King James Version.</span>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/amen.js';
+    </script>
+  </body>
+</html>
