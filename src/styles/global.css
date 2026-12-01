@@ -136,7 +136,7 @@ main { flex: 1; padding-bottom: var(--s7); }
   position: relative;
   border: 2px solid var(--action);
   cursor: pointer;
-  font: 600 20px/1 var(--text);
+  font: 400 20px/1 var(--text); /* only the *word* in the label is bold */
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 64px;
   min-width: 300px;
@@ -149,6 +149,7 @@ main { flex: 1; padding-bottom: var(--s7); }
 .react:hover { background: var(--action-press); border-color: var(--action-press); }
 .react:active { transform: scale(0.94); }
 .react .tick { display: none; }
+.react strong { font-weight: 700; }
 .react .count { font-variant-numeric: tabular-nums; opacity: 0.85; font-weight: 500; }
 .react .count:empty { display: none; }
 /* said: no longer an action, so it loses the action colour */

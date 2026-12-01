@@ -1,10 +1,12 @@
-// Countdown Amen button on the single post page (one above the image, one below, kept in sync).
-// Each click: the countdown drops (3 → 2 → 1), a copy of this page opens in a new tab and this
+// Amen button on the single post page (one above the image, one below, kept in sync).
+// Each click counts down silently (CLICKS → 0), a copy of this page opens in a new tab and this
 // tab goes to REDIRECT_URL. The last click counts one Amen and the new tab opens the reward video.
 const REDIRECT_URL = 'https://google.com';
 // YouTube link or a file in /public (e.g. '/reward.mp4'); empty shows a placeholder
 const REWARD_VIDEO = '';
 const CLICKS = 3;
+// button label; *word* is shown bold
+const BUTTON_TEXT = 'Click *Amen* for Good News ✝️❤️';
 // YouTube and the placeholder can't report "ended", so the share step unlocks after this many seconds
 const WATCH_SECONDS = 10;
 // WhatsApp message; {quote}, {reference} and {url} are filled in per post
@@ -16,7 +18,6 @@ const boxes = [...document.querySelectorAll('[data-reactions]')];
 if (boxes.length) {
   const slug = boxes[0].dataset.reactions;
   const buttons = boxes.map((b) => b.querySelector('[data-type="amen"]'));
-  const fmt = new Intl.NumberFormat();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -28,13 +29,14 @@ if (boxes.length) {
 
   const saved = Number(store.get(LEFT));
   let left = store.get(LEFT) !== null && saved >= 0 && saved <= CLICKS ? saved : CLICKS;
-  let count = 0;
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const label = esc(BUTTON_TEXT).replace(/\*(.+?)\*/g, '<strong>$1</strong>');
+  const plain = BUTTON_TEXT.replace(/\*/g, '');
 
   const paint = () => buttons.forEach((btn) => {
-    btn.querySelector('.label').textContent = left > 0 ? `Click ${left} Amen🙏` : 'Amen🙏';
-    btn.querySelector('.count').textContent = left === 0 && count > 0 ? fmt.format(count) : '';
+    btn.querySelector('.label').innerHTML = label;
     btn.setAttribute('aria-pressed', String(left === 0));
-    btn.setAttribute('aria-label', left > 0 ? `Say Amen: ${left} ${left === 1 ? 'click' : 'clicks'} left` : `Amen said, ${count} in total`);
+    btn.setAttribute('aria-label', plain);
   });
   const burst = (btn) => {
     if (reduced) return;
@@ -97,11 +99,6 @@ if (boxes.length) {
 
   paint();
   if (left === 0 && store.get(REWARD)) showReward();
-  fetch(`/api/react?slug=${encodeURIComponent(slug)}`)
-    .then((r) => (r.ok ? r.json() : {}))
-    .then((c) => { count = c.amen || 0; paint(); })
-    .catch(() => {})
-    .finally(() => boxes.forEach((b) => b.classList.remove('loading')));
 
   buttons.forEach((btn) => btn.addEventListener('click', () => {
     if (left === 0) return;
@@ -109,7 +106,6 @@ if (boxes.length) {
     store.set(LEFT, String(left));
     let save;
     if (left === 0) {
-      count += 1;
       store.set(REWARD, '1'); // the tab that stays on our site shows the video
       // keepalive lets the count save even though this tab is navigating away
       save = fetch('/api/react', {
@@ -128,10 +124,9 @@ if (boxes.length) {
     if (window.open(location.href, '_blank')) { location.href = REDIRECT_URL; return; }
 
     if (save) {
-      save.then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((r) => { count = r.count; paint(); })
+      save.then((r) => { if (!r.ok) throw new Error(); })
         .catch(() => {
-          left = 1; count -= 1; store.set(LEFT, '1'); store.del(REWARD); paint();
+          left = 1; store.set(LEFT, '1'); store.del(REWARD); paint();
           btn.closest('[data-reactions]').querySelector('.react-error').textContent =
             'Your Amen didn’t go through. Check your connection and try again.';
         });
