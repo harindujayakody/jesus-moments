@@ -67,7 +67,7 @@ On each post the button reads "Click 3 Amen🙏" and counts down. Every click op
 const REDIRECT_URL = 'https://google.com';
 const REWARD_VIDEO = ''; // YouTube link or '/reward.mp4' in public/; empty = placeholder
 const WATCH_SECONDS = 10; // YouTube/placeholder: share unlocks after this; MP4 unlocks when it ends
-const SHARE_MESSAGE = '🙏 "{quote}"\n\n— {reference}\n\nWatch this and say Amen🙏:\n{url}\n\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗';
+const SHARE_MESSAGE = '🙏 _"{quote}"_\n_— {reference}_\n\nWatch this and say Amen🙏:\n{url}\n\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗';
 ```
 
 ## Reactions API

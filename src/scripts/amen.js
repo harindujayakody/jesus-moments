@@ -8,8 +8,8 @@ const CLICKS = 3;
 // YouTube and the placeholder can't report "ended", so the share step unlocks after this many seconds
 const WATCH_SECONDS = 10;
 // WhatsApp message; {quote}, {reference} and {url} are filled in per post
-// (*text* is bold in WhatsApp)
-const SHARE_MESSAGE = '🙏 "{quote}"\n\n— {reference}\n\nWatch this and say Amen🙏:\n{url}\n\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗';
+// WhatsApp: *text* is bold, _text_ is italic (italic doesn't cross line breaks, so each line gets its own)
+const SHARE_MESSAGE = '🙏 _"{quote}"_\n_— {reference}_\n\nWatch this and say Amen🙏:\n{url}\n\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗';
 
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
