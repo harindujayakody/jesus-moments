@@ -139,7 +139,7 @@ if (Astro.request.method === 'POST') {
   if (!formError) return back('bad');
 }
 
-const settings = loggedIn ? { ...(await loadSettings(env.DB)), ...draft } : null;
+const settings = loggedIn ? { ...(await loadSettings(env.DB, { fresh: true })), ...draft } : null;
 const posts = loggedIn
   ? (await env.DB.prepare('SELECT p.slug, p.title, p.card_key, p.video, COALESCE(a.count, 0) AS amens FROM posts p LEFT JOIN amen a ON a.slug = p.slug ORDER BY p.created_at DESC').all()).results as any[]
   : [];

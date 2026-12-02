@@ -33,9 +33,16 @@ export const GROUPS = [
   { title: 'Analytics & ads', help: 'Added to every public page (never to the admin).', keys: ['ga_id', 'ads_code'], half: [] },
 ];
 export const TEXTAREAS = ['share_message', 'ads_code'];
-export async function loadSettings(db) {
+// Settings change rarely, so each worker keeps them for 30 seconds (one less database trip per page).
+// The admin reads them fresh; other pages may show a change up to 30 seconds late.
+let cached = null;
+let cachedAt = 0;
+export async function loadSettings(db, { fresh = false } = {}) {
+  if (!fresh && cached && Date.now() - cachedAt < 30_000) return cached;
   const { results } = await db.prepare('SELECT key, value FROM settings').all();
-  return { ...DEFAULTS, ...Object.fromEntries(results.map((r) => [r.key, r.value])) };
+  cached = { ...DEFAULTS, ...Object.fromEntries(results.map((r) => [r.key, r.value])) };
+  cachedAt = Date.now();
+  return cached;
 }
 
 // Validate admin input; returns { values } or { error }.
