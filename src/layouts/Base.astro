@@ -110,6 +110,25 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>
           Jesus Moments
         </a>
+        <div class="xmas">
+          <svg class="tree" viewBox="0 0 40 48" aria-hidden="true">
+            <path class="star" d="m20 0.5 1.9 3.9 4.3.6-3.1 3 .7 4.3L20 10.3l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>
+            <path d="M20 7 29.5 19h-19z" fill="#23894a"/>
+            <path d="M20 13 33.5 29h-27z" fill="#1f7a3c"/>
+            <path d="M20 21 37.5 39h-35z" fill="#1a6b34"/>
+            <rect x="17" y="39" width="6" height="6" rx="1" fill="#7a4a24"/>
+            <path d="M12 18.5q8 3 16-1M9 27.5q11 4 22-2M6 37q14 4 28-2.5" fill="none" stroke="#f3d27a" stroke-width="0.9" opacity="0.7"/>
+            {[[16,19.5,'#ff4d5e',0],[24,18.8,'#ffd34d',0.4],[11,28,'#5ab0ff',0.8],[18,29.6,'#ff7ad9',0.2],[26,28.4,'#ffd34d',1],[8,37,'#ffd34d',0.6],[15,38.6,'#ff4d5e',1.2],[22,38.4,'#5ab0ff',0.3],[30,36.4,'#ff7ad9',0.9],[20,23.6,'#ffffff',0.5]].map(([x, y, c, d]) => (
+              <circle class="light" cx={x} cy={y} r="1.7" style={`--c:${c};--d:${d}s`} />
+            ))}
+          </svg>
+          <span class="xmas-text">Xmas Celebrations</span>
+          <button class="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <main><slot /></main>
@@ -124,6 +143,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org
       import '../scripts/track.js';
       import '../scripts/amen.js';
       import '../scripts/type.js';
+      import '../scripts/xmas.js';
     </script>
   </body>
 </html>

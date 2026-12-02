@@ -1,5 +1,8 @@
-// The saying on a post page writes itself with a ballpoint pen when it scrolls into view, with soft pen sounds.
+// The saying on a post page writes itself with a ballpoint pen when it scrolls into view, like a person writing:
+// an unhurried, slightly uneven pace, small gaps between words, pauses at punctuation, the pen gliding between letters.
 // Screen readers and search engines get the full text from the start; reduced motion skips it.
+import { writing } from './sound.js';
+
 const quote = document.querySelector('.saying blockquote');
 const card = quote?.closest('.saying');
 
@@ -13,51 +16,6 @@ const PEN = `<svg viewBox="0 0 32 32">
   <path d="M23.4 4.8 25.6 2.6a1.3 1.3 0 0 1 1.8 0l2 2a1.3 1.3 0 0 1 0 1.8L27.2 8.6z" fill="#1d3570"/>
   <path d="M25.8 7.4 17.4 15.8" stroke="#d7dce2" stroke-width="1.1" stroke-linecap="round"/>
 </svg>`;
-const SPEAKER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/>
-</svg>`;
-
-// pen-on-paper sound: short bursts of filtered noise, made in the browser (no audio files)
-const pen = (() => {
-  const store = { get: () => { try { return localStorage.getItem('pen-sound'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('pen-sound', v); } catch {} } };
-  let on = store.get() !== 'off';
-  let ctx, noise;
-  const setup = () => {
-    if (ctx || !window.AudioContext) return;
-    ctx = new AudioContext();
-    noise = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
-    const d = noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  };
-  // browsers only allow sound after the visitor has interacted with the page
-  const wake = () => { setup(); ctx?.resume?.(); };
-  for (const type of ['pointerdown', 'keydown', 'touchstart']) addEventListener(type, wake, { once: true, passive: true });
-  return {
-    get on() { return on; },
-    toggle() { on = !on; store.set(on ? 'on' : 'off'); if (on) wake(); return on; },
-    start: wake,
-    // one stroke: louder and lower for punctuation, a whisper for letters
-    stroke(strong) {
-      if (!on || !ctx || ctx.state !== 'running') return;
-      const t = ctx.currentTime;
-      const src = ctx.createBufferSource();
-      src.buffer = noise;
-      src.playbackRate.value = 0.8 + Math.random() * 0.4;
-      const band = ctx.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.value = (strong ? 2200 : 3200) + Math.random() * 1600;
-      band.Q.value = 0.9;
-      const gain = ctx.createGain();
-      const peak = (strong ? 0.09 : 0.05) * (0.7 + Math.random() * 0.6);
-      const length = (strong ? 0.07 : 0.035) + Math.random() * 0.02;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(peak, t + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-      src.connect(band).connect(gain).connect(ctx.destination);
-      src.start(t, Math.random() * 0.05, length + 0.01);
-    },
-  };
-})();
 
 if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const text = quote.textContent;
@@ -69,34 +27,44 @@ if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const tip = Object.assign(document.createElement('span'), { className: 'pen', innerHTML: PEN });
   tip.setAttribute('aria-hidden', 'true');
   quote.replaceChildren(hidden, ink, tip); // same text, same layout: nothing shifts
-
-  const sound = Object.assign(document.createElement('button'), { type: 'button', className: 'saying-sound', innerHTML: SPEAKER });
-  const label = () => { sound.setAttribute('aria-pressed', String(pen.on)); sound.setAttribute('aria-label', pen.on ? 'Mute pen sound' : 'Play pen sound'); };
-  label();
-  sound.addEventListener('click', () => { pen.toggle(); label(); });
-  card.append(sound);
   card.classList.add('typing');
 
-  // calm handwriting pace: ~65ms a letter (a long saying takes a little longer), pauses after punctuation
-  const step = Math.max(55, Math.min(75, 5600 / chars.length));
-  const place = (c, end = true) => { tip.style.translate = `${c.offsetLeft + (end ? c.offsetWidth : 0)}px ${c.offsetTop + c.offsetHeight * 0.8}px`; };
+  // ~95ms a letter (a little quicker for long sayings so they don't drag)
+  const base = Math.max(70, Math.min(100, 9000 / chars.length));
+  // how long the hand spends on a character before the next one
+  const pause = (c) => {
+    let ms = base * (0.7 + Math.random() * 0.6);
+    if (c === ' ') ms += base * 0.6;
+    else if (/[,;:]/.test(c)) ms += 420;
+    else if (/[.!?]/.test(c)) ms += 700;
+    else if (Math.random() < 0.04) ms += 160; // the odd hesitation
+    return ms;
+  };
+  // pen tip just after a character, near its baseline (end = false: just before it)
+  const place = (c, glide, end = true) => {
+    tip.style.transitionDuration = `${Math.round(glide)}ms, 0.4s, 0.7s`;
+    tip.style.translate = `${c.offsetLeft + (end ? c.offsetWidth : 0)}px ${c.offsetTop + c.offsetHeight * 0.8}px`;
+  };
 
   const write = () => {
-    pen.start();
-    place(chars[0], false);
+    const sound = writing();
+    place(chars[0], 0, false);
     card.classList.add('writing');
     let i = 0;
     const next = () => {
       const c = chars[i];
+      const wait = pause(c.textContent);
+      c.style.transitionDuration = `${Math.round(Math.min(wait, 260) + 120)}ms`;
       c.classList.add('on');
-      place(c);
-      const mark = /[.,;:!?”]/.test(c.textContent);
-      if (c.textContent.trim()) pen.stroke(mark);
+      // glide to the end of this letter over most of the time spent on it; a new line jumps instead
+      const jump = i > 0 && c.offsetTop !== chars[i - 1].offsetTop;
+      place(c, jump ? 0 : Math.min(wait, base * 1.3));
+      sound.rest(wait > base * 2 ? wait : 0); // the pen lifts (and goes quiet) at a pause
       i += 1;
-      if (i < chars.length) setTimeout(next, step * (0.75 + Math.random() * 0.5) + (mark ? step * 4 : 0));
-      else setTimeout(() => card.classList.replace('writing', 'written'), 350);
+      if (i < chars.length) setTimeout(next, wait);
+      else setTimeout(() => { sound.stop(); card.classList.replace('writing', 'written'); }, 400);
     };
-    setTimeout(next, 250); // the pen lands, then starts writing
+    setTimeout(next, 350); // the pen lands, then starts writing
   };
   const watch = () => new IntersectionObserver((entries, io) => {
     if (entries.some((e) => e.isIntersecting)) { io.disconnect(); write(); }
