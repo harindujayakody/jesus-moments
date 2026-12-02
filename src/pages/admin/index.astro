@@ -4,9 +4,11 @@
 import { env } from 'cloudflare:workers';
 import '../../styles/global.css';
 import { checkPassword, makeSession, validSession, sessionCookie, clearCookie, readCookie, sameOrigin } from '../../lib/auth.js';
-import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS, youtubeId } from '../../lib/settings.js';
-import { uniqueSlug, media } from '../../lib/posts.js';
+import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS } from '../../lib/settings.js';
+import { uniqueSlug } from '../../lib/posts.js';
+import { SIZES, deleteImage, imageSet } from '../../lib/images.js';
 import { loadStats } from '../../lib/stats.js';
+import { allowed } from '../../lib/limit.js';
 
 const password = env.ADMIN_PASSWORD;
 const url = new URL(Astro.request.url);
@@ -23,7 +25,7 @@ const back = (msg: string, cookie?: string) => new Response(null, {
 });
 const MSGS: Record<string, string> = {
   saved: 'Settings saved.', deleted: 'Post deleted.', created: 'Post published.', updated: 'Post updated.',
-  badlogin: 'Wrong password.', bad: 'That request was refused. Reload the page and try again.',
+  badlogin: 'Wrong password.', slow: 'Too many sign-in attempts. Wait a minute and try again.', bad: 'That request was refused. Reload the page and try again.',
 };
 let formError = '';
 let draft: Record<string, string> = {}; // what was typed, kept when a settings save fails
@@ -34,6 +36,7 @@ if (Astro.request.method === 'POST') {
   const action = form.get('action');
 
   if (action === 'login') {
+    if (!(await allowed(env.LOGIN_LIMIT, Astro.request, 'login'))) return back('slow'); // 5 tries a minute per visitor
     if (await checkPassword(String(form.get('password') ?? ''), password)) {
       return back('', sessionCookie(await makeSession(password), secure));
     }
@@ -60,61 +63,75 @@ if (Astro.request.method === 'POST') {
     const slug = String(form.get('slug') ?? '');
     const post = await env.DB.prepare('SELECT card_key, hero_key, og_key FROM posts WHERE slug = ?').bind(slug).first<Record<string, string | null>>();
     if (post) {
-      const keys = [post.card_key, post.hero_key, post.og_key].filter(Boolean) as string[];
-      if (keys.length) await env.MEDIA.delete(keys);
       await env.DB.batch([
         env.DB.prepare('DELETE FROM posts WHERE slug = ?').bind(slug),
         env.DB.prepare('DELETE FROM amen WHERE slug = ?').bind(slug),
       ]);
+      await Promise.all([post.card_key, post.hero_key, post.og_key].map((k) => deleteImage(env.MEDIA, k, slug)));
     }
     return back('deleted');
   }
 
   // add or edit a post. On edit, images are optional: only the ones picked again are replaced.
+  // The browser sends each image in its sizes (card_450, card_900, hero_800, hero_1600) plus og (1200x675 JPEG).
   if (action === 'create' || action === 'update') {
     const editing = action === 'update';
     const fail = (error: string) => Response.json({ error }, { status: 400 });
     const title = String(form.get('title') ?? '').trim();
     const quote = String(form.get('quote') ?? '').trim();
-    const video = String(form.get('video') ?? '').trim();
     if (!title || title.length > 80) return fail('Title is required (up to 80 characters).');
     if (!quote || quote.length > 1000) return fail('Saying text is required (up to 1000 characters).');
-    if (video && !youtubeId(video)) return fail('Video must be a YouTube link.');
 
     const existing = editing
       ? await env.DB.prepare('SELECT slug, card_key, hero_key, og_key FROM posts WHERE slug = ?').bind(String(form.get('slug') ?? '')).first<Record<string, string | null>>()
       : null;
     if (editing && !existing) return fail('That post no longer exists.');
 
-    // card/hero are WebP (JPEG from Safari, which can't encode WebP); og is always JPEG
-    const allowed: Record<string, string[]> = { card: ['image/webp', 'image/jpeg'], hero: ['image/webp', 'image/jpeg'], og: ['image/jpeg'] };
-    const files: Record<string, File> = {};
-    for (const name of ['card', 'hero', 'og']) {
+    // WebP (JPEG from Safari, which can't encode WebP); og is always JPEG
+    const file = (name: string, types: string[]) => {
       const f = form.get(name);
-      if (!(f instanceof File) || f.size === 0) continue;
-      if (!allowed[name].includes(f.type) || f.size > 3_000_000) return fail('Image upload failed. Try a different picture.');
-      files[name] = f;
-    }
-    if (!editing && !(files.card && files.hero && files.og)) return fail('Both images are required.');
-    if (Boolean(files.hero) !== Boolean(files.og)) return fail('Image upload failed. Pick the post image again.');
+      if (!(f instanceof File) || f.size === 0) return null;
+      if (!types.includes(f.type) || f.size > 3_000_000) throw new Error('Image upload failed. Try a different picture.');
+      return f;
+    };
+    let picked: Record<string, Record<number, File>> = {};
+    let og: File | null;
+    try {
+      for (const [kind, widths] of Object.entries(SIZES)) {
+        const set = Object.fromEntries(widths.map((w) => [w, file(`${kind}_${w}`, ['image/webp', 'image/jpeg'])]));
+        const count = Object.values(set).filter(Boolean).length;
+        if (count === widths.length) picked[kind] = set as Record<number, File>;
+        else if (count) throw new Error('Image upload failed. Pick the image again.');
+      }
+      og = file('og', ['image/jpeg']);
+    } catch (e) { return fail((e as Error).message); }
+    if (!editing && !(picked.card && picked.hero && og)) return fail('Both images are required.');
+    if (Boolean(picked.hero) !== Boolean(og)) return fail('Image upload failed. Pick the post image again.');
 
     const slug = existing?.slug ?? (await uniqueSlug(env.DB, title));
     const keys: Record<string, string | null> = { card: existing?.card_key ?? null, hero: existing?.hero_key ?? null, og: existing?.og_key ?? null };
     const replaced: string[] = [];
-    for (const [name, f] of Object.entries(files)) {
-      const key = `posts/${slug}/${name}-${crypto.randomUUID().slice(0, 8)}.${f.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
-      await env.MEDIA.put(key, f.stream(), { httpMetadata: { contentType: f.type } });
-      if (keys[name]) replaced.push(keys[name]!);
-      keys[name] = key;
+    for (const [kind, set] of Object.entries(picked)) {
+      const base = `posts/${slug}/${kind}-${crypto.randomUUID().slice(0, 8)}`;
+      await Promise.all(Object.entries(set).map(([w, f]) =>
+        env.MEDIA.put(`${base}-${w}.${f.type === 'image/jpeg' ? 'jpg' : 'webp'}`, f.stream(), { httpMetadata: { contentType: f.type } })));
+      if (keys[kind]) replaced.push(keys[kind]!);
+      keys[kind] = base;
+    }
+    if (og) {
+      const key = `posts/${slug}/og-${crypto.randomUUID().slice(0, 8)}.jpg`;
+      await env.MEDIA.put(key, og.stream(), { httpMetadata: { contentType: 'image/jpeg' } });
+      if (keys.og) replaced.push(keys.og);
+      keys.og = key;
     }
 
     if (editing) {
-      await env.DB.prepare('UPDATE posts SET title = ?, quote = ?, video = ?, card_key = ?, hero_key = ?, og_key = ? WHERE slug = ?')
-        .bind(title, quote, video || null, keys.card, keys.hero, keys.og, slug).run();
-      if (replaced.length) await env.MEDIA.delete(replaced); // old images, after the post points at the new ones
+      await env.DB.prepare('UPDATE posts SET title = ?, quote = ?, card_key = ?, hero_key = ?, og_key = ? WHERE slug = ?')
+        .bind(title, quote, keys.card, keys.hero, keys.og, slug).run();
+      await Promise.all(replaced.map((k) => deleteImage(env.MEDIA, k, slug))); // old images, after the post points at the new ones
     } else {
-      await env.DB.prepare('INSERT INTO posts (slug, title, quote, card_key, hero_key, og_key, video) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind(slug, title, quote, keys.card, keys.hero, keys.og, video || null).run();
+      await env.DB.prepare('INSERT INTO posts (slug, title, quote, card_key, hero_key, og_key) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(slug, title, quote, keys.card, keys.hero, keys.og).run();
     }
     return Response.json({ ok: true, slug });
   }
@@ -305,7 +322,7 @@ Astro.response.headers.set('cache-control', 'no-store');
                   {posts.map((p) => (
                     <li>
                       <span class="thumb-sm">{p.card_key
-                        ? <img src={media(p.card_key)} alt="" width="48" height="72" loading="lazy" />
+                        ? <img src={imageSet(p.card_key, 'card')?.src} alt="" width="48" height="72" loading="lazy" />
                         : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>}
                       </span>
                       <span class="post-meta">
@@ -350,7 +367,7 @@ Astro.response.headers.set('cache-control', 'no-store');
                         {/* required only when adding, or when editing a post that has no image yet */}
                         <input type="file" id={`file-${d.name}`} name={d.name} accept="image/*" required={!d.current} class="drop-input" />
                         <label for={`file-${d.name}`} class="drop-area">
-                          <span class="drop-preview" data-preview>{d.current && <img src={media(d.current)} alt="" />}</span>
+                          <span class="drop-preview" data-preview>{d.current && <img src={imageSet(d.current, d.name as 'card' | 'hero')?.src} alt="" />}</span>
                           <span class="drop-empty">
                             <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.5-4.5 3 3L15 11l5 5M4 5h16v14H4zM9 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span class="drop-btn">Choose image</span>

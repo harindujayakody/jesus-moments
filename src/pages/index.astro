@@ -4,7 +4,12 @@ import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import { allPosts } from '../lib/posts.js';
 
-const posts = await allPosts(env.DB);
+// shuffled on the server, so the first cards are known and can load right away
+const posts = (await allPosts(env.DB))
+  .map((p) => [Math.random(), p] as const)
+  .sort((a, b) => a[0] - b[0])
+  .map(([, p]) => p);
+Astro.response.headers.set('cache-control', 'no-store'); // a fresh order on every visit
 ---
 <Base>
   <div class="wrap">
@@ -13,21 +18,7 @@ const posts = await allPosts(env.DB);
       <p>Sayings of Jesus and prayers. Read one, and say Amen.</p>
     </section>
     {posts.length
-      ? <div class="tiles">{posts.map((post) => <Card post={post} />)}</div>
+      ? <div class="tiles">{posts.map((post, i) => <Card post={post} eager={i < 4} index={i} />)}</div>
       : <p class="empty">Nothing here yet.</p>}
-    {/* shuffle before first paint so the order is new on every visit */}
-    <script is:inline>
-      (() => {
-        const grid = document.querySelector('.tiles');
-        if (!grid) return;
-        const items = [...grid.children];
-        for (let i = items.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [items[i], items[j]] = [items[j], items[i]];
-        }
-        items.forEach((el, i) => el.style.setProperty('--i', i)); // stagger the entrance
-        grid.append(...items);
-      })();
-    </script>
   </div>
 </Base>

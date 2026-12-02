@@ -13,14 +13,18 @@ const speculation = JSON.stringify({
 });
 
 // image: share image path or URL; defaults to the designed front-page card (public/og.jpg, 1200x630)
-interface Props { title?: string; description?: string; image?: string; imageSize?: [number, number] }
+// published: post date (D1 'YYYY-MM-DD HH:MM:SS', UTC) for article tags
+interface Props { title?: string; description?: string; image?: string; imageSize?: [number, number]; published?: string }
 const {
   title,
   description = 'Sayings of Jesus and prayers. Read one, say Amen.',
   image = '/og.jpg',
   imageSize = [1200, 630],
+  published,
 } = Astro.props;
-const pageTitle = title ? `${title} · Jesus Moments` : 'Jesus Moments';
+// one title format for the tab, search results and every share preview
+const pageTitle = `${title ?? 'Jesus Moments'} | ✝️ Say Amen`;
+const publishedIso = published ? new Date(published.replace(' ', 'T') + 'Z').toISOString() : null;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 // Google Analytics and ads code from /admin (the static 404 page is built ahead of time, so it has neither)
@@ -41,7 +45,10 @@ const adsCode = site?.ads_code || '';
     <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:secure_url" content={imageUrl} />
+    <meta property="og:image:type" content={imageUrl.endsWith('.png') ? 'image/png' : 'image/jpeg'} />
     <meta property="og:image:width" content={String(imageSize[0])} />
     <meta property="og:image:height" content={String(imageSize[1])} />
     <meta property="og:image:alt" content={title ?? 'Jesus Moments: words of Jesus for your day'} />
@@ -49,6 +56,9 @@ const adsCode = site?.ads_code || '';
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={title ?? 'Jesus Moments: words of Jesus for your day'} />
+    {publishedIso && <meta property="article:published_time" content={publishedIso} />}
+    {publishedIso && <meta property="article:section" content="Sayings of Jesus" />}
     <meta name="theme-color" content="#f6efe6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {[jost600, poppins400, poppins600].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
@@ -85,7 +95,7 @@ const adsCode = site?.ads_code || '';
     <footer class="foot">
       <div class="wrap">
         <p class="foot-love">Jesus Love you. 👋❤️ Share with your Friends.</p>
-        <p class="foot-small">Scripture quotations from the King James Version.</p>
+        <p class="foot-small">© Miracle Dome Inc. · Scripture quotations marked NIV are taken from the Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.™ Used by permission. All rights reserved worldwide. Other quotations are from the King James Version.</p>
       </div>
     </footer>
     <script>

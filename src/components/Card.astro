@@ -1,13 +1,17 @@
 ---
-import { media } from '../lib/posts.js';
+import Picture from './Picture.astro';
 
-interface Props { post: { slug: string; title: string; quote: string; card_key: string | null } }
-const { post } = Astro.props;
-const image = media(post.card_key);
+interface Props {
+  post: { slug: string; title: string; quote: string; card_key: string | null };
+  eager?: boolean; // first cards on screen: load right away (they are the page's main image)
+  index?: number; // entrance stagger
+}
+const { post, eager = false, index } = Astro.props;
 ---
-<a class="tile" href={`/moments/${post.slug}/`} aria-label={`${post.title}: ${post.quote}`} style={`view-transition-name: m-${post.slug}`}>
-  {image
-    ? <img src={image} alt="" width="900" height="1350" loading="lazy" decoding="async" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+<a class="tile" href={`/moments/${post.slug}/`} aria-label={`${post.title}: ${post.quote}`}
+  style={`view-transition-name: m-${post.slug}${index !== undefined ? `; --i: ${index}` : ''}`}>
+  {post.card_key
+    ? <Picture imageKey={post.card_key} kind="card" sizes="(max-width: 900px) 46vw, 290px" eager={eager} />
     : (
       /* until a photo is added, the tile shows the words instead */
       <span class="tile-fallback" aria-hidden="true">

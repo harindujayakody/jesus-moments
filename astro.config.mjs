@@ -10,4 +10,6 @@ export default defineConfig({
   session: false, // no Astro sessions (admin login uses its own signed cookie), so no KV namespace
   // 'ignore': a redirect to add the slash would turn the Amen POST into a GET
   trailingSlash: 'ignore',
+  // CSS goes inside each page instead of a separate file, so nothing blocks the first paint
+  build: { inlineStylesheets: 'always' },
 });
