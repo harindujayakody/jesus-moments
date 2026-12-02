@@ -1,5 +1,34 @@
-// Christmas: the header sound button and a light snowfall (skipped for reduced motion).
+// Christmas: header countdown / "Merry Christmas", the sound button and a light snowfall (skipped for reduced motion).
 import { soundOn, toggleSound, onSoundChange } from './sound.js';
+import { season } from './season.js';
+
+const mode = season();
+const box = document.querySelector('.xmas');
+if (mode === 'off') {
+  box?.remove();
+  document.querySelector('.garland')?.remove();
+} else if (box) {
+  box.dataset.mode = mode;
+  if (mode === 'countdown') {
+    const cells = Object.fromEntries([...box.querySelectorAll('[data-unit]')].map((b) => [b.dataset.unit, b]));
+    const tick = () => {
+      const now = new Date();
+      const left = new Date(now.getFullYear(), 11, 25) - now; // midnight on the 25th, visitor's time
+      if (left <= 0) { box.dataset.mode = 'merry'; return; }
+      const values = { d: Math.floor(left / 864e5), h: Math.floor(left / 36e5) % 24, m: Math.floor(left / 6e4) % 60, s: Math.floor(left / 1e3) % 60 };
+      for (const [u, v] of Object.entries(values)) {
+        const text = String(v).padStart(2, '0');
+        if (cells[u].textContent === text) continue;
+        cells[u].textContent = text;
+        cells[u].parentElement.classList.remove('tick');
+        void cells[u].offsetWidth; // restart the little pop
+        cells[u].parentElement.classList.add('tick');
+      }
+      setTimeout(tick, 1000 - (Date.now() % 1000) + 5); // on the second
+    };
+    tick();
+  }
+}
 
 const button = document.querySelector('.sound-toggle');
 if (button) {
@@ -59,7 +88,7 @@ function snow() {
   requestAnimationFrame(frame);
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (mode !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // after the page has loaded, so the snow never slows the first paint
   const later = () => (window.requestIdleCallback ?? setTimeout)(snow);
   if (document.readyState === 'complete') later();

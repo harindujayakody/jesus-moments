@@ -541,8 +541,9 @@ picture { display: contents; }
 }@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-/* ---------- Christmas (header tree, sound button, snow) ---------- */
+/* ---------- Christmas (header countdown / Merry Christmas, lights, sound button, snow) ---------- */
 .bar .wrap { flex-wrap: nowrap; }
+.bar-end { display: inline-flex; align-items: center; gap: 10px; }
 .xmas { display: inline-flex; align-items: center; gap: 8px; }
 .tree { width: 30px; height: 36px; flex: none; overflow: visible; }
 .tree .star { fill: #f5b81c; transform-origin: 20px 6px; animation: star 2.4s ease-in-out infinite; }
@@ -555,12 +556,49 @@ picture { display: contents; }
   0%, 100% { scale: 1; filter: drop-shadow(0 0 1px #f5b81c); }
   50% { scale: 1.12; filter: drop-shadow(0 0 4px #ffd34d); }
 }
-.xmas-text {
-  font: 600 16px/1 var(--display); letter-spacing: 0.01em; white-space: nowrap;
-  color: #b3202d;
+/* countdown: small label over red and green chips */
+.countdown { display: grid; justify-items: center; gap: 4px; }
+.countdown-label { font: 600 10px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: #1f7a3c; }
+.countdown-units { display: flex; gap: 4px; }
+.cd {
+  display: inline-flex; align-items: baseline; gap: 1px; padding: 4px 6px 3px; border-radius: 7px;
+  background: #b3202d; color: #fff; font: 500 10px/1 var(--display);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(179 32 45 / 0.55);
 }
+.cd:nth-child(even) { background: #1f7a3c; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(31 122 60 / 0.55); }
+.cd b { font: 700 14px/1 var(--display); font-variant-numeric: tabular-nums; min-width: 1.25em; text-align: right; }
+.cd.tick b { animation: tick 0.35s var(--ease); }
+@keyframes tick { from { translate: 0 -3px; opacity: 0.4; } }
+/* Merry Christmas with twinkling sparkles */
+.merry { position: relative; padding: 0 6px; font: 700 18px/1 var(--display); color: #b3202d; white-space: nowrap; }
+.spark { position: absolute; width: 10px; height: 10px; color: #f5b81c; animation: spark 1.8s ease-in-out calc(var(--i) * 0.6s) infinite; }
+.spark:nth-of-type(1) { left: -6px; top: -7px; }
+.spark:nth-of-type(2) { right: -4px; top: -9px; width: 8px; height: 8px; }
+.spark:nth-of-type(3) { right: 22%; bottom: -9px; width: 7px; height: 7px; }
+@keyframes spark { 0%, 100% { scale: 0.4; opacity: 0.2; rotate: 0deg; } 50% { scale: 1; opacity: 1; rotate: 45deg; } }
+.xmas[data-mode='countdown'] .merry, .xmas[data-mode='merry'] .countdown { display: none; }
+/* string of fairy lights along the bottom of the header */
+.garland { position: absolute; left: 0; right: 0; bottom: -6px; height: 12px; pointer-events: none; }
+.garland::before, .garland::after { content: ''; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 64px 12px; }
+.garland::before {
+  background-image:
+    linear-gradient(rgb(90 70 50 / 0.35), rgb(90 70 50 / 0.35)),
+    radial-gradient(circle at 8px 6px, #ff4d5e 2.6px, rgb(255 77 94 / 0.25) 4.5px, transparent 6px),
+    radial-gradient(circle at 40px 6px, #ffd34d 2.6px, rgb(255 211 77 / 0.25) 4.5px, transparent 6px);
+  background-size: 100% 1px, 64px 12px, 64px 12px;
+  background-position: 0 50%, 0 0, 0 0;
+  background-repeat: no-repeat, repeat-x, repeat-x;
+  animation: bulbs 1.8s ease-in-out infinite;
+}
+.garland::after {
+  background-image:
+    radial-gradient(circle at 24px 6px, #3ccf6e 2.6px, rgb(60 207 110 / 0.25) 4.5px, transparent 6px),
+    radial-gradient(circle at 56px 6px, #5ab0ff 2.6px, rgb(90 176 255 / 0.25) 4.5px, transparent 6px);
+  animation: bulbs 1.8s ease-in-out -0.9s infinite;
+}
+@keyframes bulbs { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .sound-toggle {
-  width: 34px; height: 34px; padding: 7px; flex: none; margin-left: 2px;
+  width: 34px; height: 34px; padding: 7px; flex: none;
   border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink-soft); cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, scale 0.15s ease;
 }
@@ -571,12 +609,22 @@ picture { display: contents; }
 .sound-toggle[aria-pressed='false'] .off { display: block; }
 .snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
 @media (max-width: 480px) {
-  .brand { font-size: 17px; gap: 7px; }
+  .bar .wrap { gap: 8px; }
+  .brand { font-size: 16px; gap: 6px; white-space: nowrap; }
+  .brand svg { width: 18px; height: 18px; }
+  .bar-end { gap: 6px; }
   .xmas { gap: 5px; }
-  .tree { width: 24px; height: 29px; }
-  .xmas-text { font-size: 13px; }
+  .tree { width: 22px; height: 27px; }
+  .countdown-label { font-size: 8.5px; letter-spacing: 0.12em; }
+  .countdown-units { gap: 3px; }
+  .cd { padding: 3px 4px 2px; font-size: 9px; border-radius: 6px; }
+  .cd b { font-size: 12px; }
+  .merry { font-size: 15px; }
   .sound-toggle { width: 30px; height: 30px; padding: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tree .star, .tree .light { animation: none; }
+  .tree .star, .tree .light, .spark, .garland::before, .garland::after, .cd.tick b { animation: none; }
+}
+@media (max-width: 360px) {
+  .cd:last-child { display: none; } /* very small phones: days, hours, minutes */
 }
