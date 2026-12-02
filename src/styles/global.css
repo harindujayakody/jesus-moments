@@ -139,7 +139,7 @@ main { flex: 1; padding-bottom: var(--s7); }
 
 /* ---------- Amen (blue, red) and WhatsApp (green) buttons ---------- */
 /* each button sets its colour as --btn / --btn-press / --btn-rgb; all three share one size */
-.reactions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.reactions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .react {
   --btn: #c8202f; --btn-press: #a51826; --btn-rgb: 200 32 47; /* red (default), white text 5.6:1 */
   appearance: none;
@@ -164,16 +164,9 @@ main { flex: 1; padding-bottom: var(--s7); }
 .wa-icon { width: 1.25em; height: 1.25em; flex: none; } /* WhatsApp logo at text size */
 .react:hover { background: var(--btn-press); border-color: var(--btn-press); }
 .react:active { transform: scale(0.94); }
-.react .tick { display: none; }
 .react strong { font-weight: 700; }
-/* done: no longer an action, so it loses its colour and its effect */
-.react[aria-pressed='true'],
-.react[aria-pressed='true']:hover { background: var(--ground); border-color: var(--ground); color: var(--ink); cursor: default; box-shadow: none; animation: none; }
-.react[aria-pressed='true']::after { display: none; }
-.react[aria-pressed='true'] .tick { display: block; animation: tick 0.5s var(--ease); }
 .react.bump { animation: pop 0.6s var(--ease) !important; } /* the tap pop wins over the idle effect */
 @keyframes pop { 30% { transform: scale(1.08); } }
-@keyframes tick { from { transform: scale(0) rotate(-30deg); } }
 
 /* one highlight per button, so each reads differently */
 /* blue: a light sheen sweeps across every few seconds */
@@ -251,16 +244,18 @@ main { flex: 1; padding-bottom: var(--s7); }
 
 /* ---------- footer ---------- */
 .foot { padding-block: var(--s4); color: var(--ink-soft); font-size: 14px; }
-.foot .wrap { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: var(--s3); }
+/* centred credits */
+.foot .wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; border-top: 1px solid var(--line); padding-top: var(--s3); }
+.foot-love { font: 600 17px/1.4 var(--display); color: var(--ink); }
+.foot-small { font-size: 13px; }
 
 @media (max-width: 760px) {
   .card { padding: var(--s3); }
   .tile { border-radius: 16px; }
   .tile-quote { -webkit-line-clamp: 7; font-size: 15px; }
   /* phones: full-width buttons, one size */
-  .reactions { gap: 8px; }
+  .reactions { gap: 12px; }
   .react { width: 100%; font-size: 16px; padding: 10px 16px; white-space: nowrap; min-height: 50px; }
-  .react[aria-pressed='true'] .tick { display: none; }
   .head { padding-block: var(--s5) var(--s4); }
   /* post page: keep the quote and buttons close to the first screen */
   .bar { padding-block: 12px; }
@@ -387,12 +382,53 @@ main { flex: 1; padding-bottom: var(--s7); }
   .drops { grid-template-columns: 2fr 3fr; gap: 12px; }
   .drop-empty small, .drop-help { display: none; }
   .admin-nav a svg { display: none; }
+  .admin-nav a { padding: 10px 4px; font-size: 14px; } /* four tabs fit a phone */
+  .admin-nav .nav-count { display: none; }
   .admin .bar .wrap { flex-wrap: nowrap; gap: 8px; }
   .admin .brand { font-size: 17px; gap: 8px; }
   .admin .btn-quiet { padding: 10px 14px; }
   .admin-nav { top: 60px; }
   .save-bar { bottom: 12px; }
   .save-bar .btn-primary { width: 100%; justify-content: center; }
+}
+
+/* dashboard */
+.dash-head { align-items: center; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.stat-card {
+  background: var(--card); border-radius: 20px; padding: var(--s3);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  box-shadow: 0 1px 2px rgb(60 40 20 / 0.04), 0 8px 24px -12px rgb(60 40 20 / 0.12);
+}
+.stat-card h2 { font: 500 14px/1.2 var(--text); color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+.stat-value { font: 600 34px/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat-note { font-size: 13px; color: var(--ink-soft); }
+.stat-wa h2 { color: #0d6e36; }
+.stat-wa .wa-icon { width: 16px; height: 16px; }
+.chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; height: 180px; align-items: end; }
+.chart-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; min-width: 0; }
+.chart-bar { width: 100%; max-width: 56px; background: linear-gradient(#3b82f6, #2563eb); border-radius: 10px 10px 4px 4px; min-height: 3px; transition: height 0.6s var(--ease); }
+.chart-n { font: 600 13px/1 var(--text); font-variant-numeric: tabular-nums; }
+.chart-day { font-size: 12px; color: var(--ink-soft); }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); align-items: start; }
+.panel h2 small { font: 500 13px/1 var(--text); color: var(--ink-soft); margin-left: 6px; }
+.rank { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rank li {
+  position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 12px; overflow: hidden; isolation: isolate;
+}
+.rank-bar { position: absolute; inset: 0 auto 0 0; width: var(--w); background: #f3ebe0; z-index: -1; border-radius: 12px; }
+.rank-icon { width: 22px; height: 22px; color: var(--ink-soft); justify-self: center; }
+.rank-icon.flag { width: 24px; height: 18px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); }
+.rank-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-n { font: 600 14px/1 var(--text); font-variant-numeric: tabular-nums; }
+@media (max-width: 1100px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .stat-card { padding: var(--s2); border-radius: 16px; }
+  .stat-value { font-size: 26px; }
+  .chart { height: 140px; gap: 6px; }
+  .dash-head .btn-primary { display: none; }
 }
 
 /* ---------- page transitions ---------- */

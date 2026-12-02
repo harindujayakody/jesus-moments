@@ -19,7 +19,7 @@ const og = media(post.og_key);
 // settings the Amen script needs; < is escaped so text can't close the <script> tag
 const config = JSON.stringify({
   clicks: Number(settings.clicks),
-  resetMinutes: Number(settings.reset_minutes),
+  resetSeconds: Number(settings.reset_seconds),
   redirectUrl: settings.redirect_url,
   shareMessage: settings.share_message,
   whatsappLink: settings.whatsapp_link,

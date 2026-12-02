@@ -4,6 +4,7 @@ import { handleReact } from './react.js';
 import { checkPassword, makeSession, validSession, readCookie, sameOrigin } from './auth.js';
 import { cleanSettings, DEFAULTS, youtubeId } from './settings.js';
 import { slugify } from './posts.js';
+import { sourceOf, handleHit } from './stats.js';
 
 // ---------- Amen API (fake D1) ----------
 function db(posts = ['come-unto-me']) {
@@ -82,9 +83,11 @@ test('settings validation', () => {
   assert.ok(cleanSettings(form({ whatsapp_link: 'https://whatsapp.com/channel/0029Va' })).values);
   assert.ok(cleanSettings(form({ whatsapp_link: 'https://chat.whatsapp.com/AbCd' })).values);
   assert.match(cleanSettings(form({ button_text: ' ' })).error, /empty/);
-  assert.ok(cleanSettings(form({ reset_minutes: '0' })).values); // 0 = never reset
-  assert.match(cleanSettings(form({ reset_minutes: '-1' })).error, /Reset/);
-  assert.match(cleanSettings(form({ reset_minutes: '1.5' })).error, /Reset/);
+  assert.ok(cleanSettings(form({ reset_seconds: '0' })).values); // 0 = never reset
+  assert.match(cleanSettings(form({ reset_seconds: '-1' })).error, /Reset/);
+  assert.match(cleanSettings(form({ reset_seconds: '1.5' })).error, /Reset/);
+  assert.ok(cleanSettings(form({ ga_id: 'G-ABC123XYZ' })).values);
+  assert.match(cleanSettings(form({ ga_id: 'UA-1234' })).error, /Analytics/);
 });
 
 test('youtube ids and slugs', () => {
@@ -95,4 +98,37 @@ test('youtube ids and slugs', () => {
   assert.equal(slugify('John 3:16'), 'john-3-16');
   assert.equal(slugify('Matthew 6:9–13'), 'matthew-6-9-13');
   assert.equal(slugify('!!!'), 'post');
+});
+
+// ---------- traffic stats ----------
+test('traffic sources', () => {
+  const own = 'miracle7.online';
+  assert.equal(sourceOf('', own), 'direct');
+  assert.equal(sourceOf('not a url', own), 'direct');
+  assert.equal(sourceOf('https://miracle7.online/moments/x/', own), null); // our own pages
+  assert.equal(sourceOf('https://www.google.co.uk/', own), 'google.com');
+  assert.equal(sourceOf('https://l.facebook.com/l.php?u=x', own), 'facebook.com');
+  assert.equal(sourceOf('https://m.facebook.com/', own), 'facebook.com');
+  assert.equal(sourceOf('https://t.co/abc', own), 'x.com');
+  assert.equal(sourceOf('https://www.example.org/page', own), 'example.org');
+  assert.equal(sourceOf('https://google.com/', own, 'Newsletter!'), 'newsletter'); // utm_source wins
+});
+
+test('hit endpoint records views, countries, sources and shares', async () => {
+  const rows = new Map();
+  const db = {
+    prepare: () => ({ bind: (day, kind, key) => ({ day, kind, key }) }),
+    batch: async (ws) => { for (const w of ws) rows.set(`${w.kind}:${w.key}`, (rows.get(`${w.kind}:${w.key}`) ?? 0) + 1); },
+  };
+  const hit = (body, country = 'LK') => {
+    const r = new Request('https://miracle7.online/api/hit', { method: 'POST', body: JSON.stringify(body) });
+    Object.defineProperty(r, 'cf', { value: { country } });
+    return handleHit(r, db);
+  };
+  assert.equal((await hit({ type: 'view', ref: 'https://www.google.com/' })).status, 204);
+  await hit({ type: 'view', ref: 'https://miracle7.online/' }, 'US'); // internal: no source
+  await hit({ type: 'share' });
+  assert.equal((await hit({ type: 'nope' })).status, 400);
+  assert.equal((await handleHit(new Request('https://miracle7.online/api/hit'), db)).status, 405);
+  assert.deepEqual(Object.fromEntries(rows), { 'view:': 2, 'country:LK': 1, 'source:google.com': 1, 'country:US': 1, 'share:': 1 });
 });

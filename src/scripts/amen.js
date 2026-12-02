@@ -3,6 +3,9 @@
 // Each click before the last: a copy of this page opens in a new tab and this tab goes to redirectUrl.
 // The last click: counts one Amen, opens WhatsApp with the share message, and this tab opens another post.
 // The green button beside the bottom Amen opens the WhatsApp link from admin, or shares the post.
+// Buttons never change colour; a click after the last one simply starts the cycle over.
+import { trackShare } from './track.js';
+
 const configEl = document.getElementById('amen-config');
 const boxes = [...document.querySelectorAll('[data-reactions]')];
 
@@ -21,8 +24,8 @@ if (configEl && boxes.length) {
   };
   const LEFT = `amen-left:${slug}`;
   const TIME = `amen-time:${slug}`; // when this post was last clicked
-  // progress (countdown, or a finished Amen) is forgotten this long after the last click; 0 = never
-  const EXPIRE = Math.max(0, cfg.resetMinutes ?? 3) * 60_000;
+  // progress on a post is forgotten this long after the last click; 0 = never
+  const EXPIRE = Math.max(0, cfg.resetSeconds ?? 5) * 1000;
   const expired = (s) => EXPIRE > 0 && !(Date.now() - Number(store.get(`amen-time:${s}`) || 0) < EXPIRE);
 
   if (store.get(LEFT) !== null && expired(slug)) [LEFT, TIME].forEach(store.del);
@@ -30,14 +33,13 @@ if (configEl && boxes.length) {
   // a saved countdown larger than the current setting (admin lowered it) is capped
   let left = store.get(LEFT) !== null && saved >= 0 ? Math.min(saved, CLICKS) : CLICKS;
 
-  const paint = () => buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(left === 0)));
-  // if the visitor stays on the page past the reset time, the button becomes clickable again
+  // if the visitor stays on the page past the reset time, the countdown starts over
   let resetTimer;
   const scheduleReset = () => {
     clearTimeout(resetTimer);
     if (!EXPIRE || store.get(TIME) === null) return;
     const wait = Number(store.get(TIME)) + EXPIRE - Date.now();
-    resetTimer = setTimeout(() => { [LEFT, TIME].forEach(store.del); left = CLICKS; paint(); }, Math.max(0, wait));
+    resetTimer = setTimeout(() => { [LEFT, TIME].forEach(store.del); left = CLICKS; }, Math.max(0, wait));
   };
   const burst = (btn) => {
     if (reduced) return;
@@ -68,16 +70,14 @@ if (configEl && boxes.length) {
     return pool.length ? `/moments/${pool[Math.floor(Math.random() * pool.length)]}/` : null;
   };
 
-  paint();
   scheduleReset();
 
   triggers.forEach((btn) => btn.addEventListener('click', () => {
-    if (left === 0) return;
+    if (left === 0) left = CLICKS; // finished before: start over
     left -= 1;
     store.set(LEFT, String(left));
     store.set(TIME, String(Date.now()));
     scheduleReset();
-    paint();
     buttons.forEach(bump);
 
     if (left === 0) {
@@ -88,6 +88,7 @@ if (configEl && boxes.length) {
         body: JSON.stringify({ slug, type: 'amen' }),
         keepalive: true,
       }).catch(() => {});
+      trackShare();
       window.open(shareUrl(), '_blank');
       const next = nextPost();
       if (next) location.href = next;
@@ -102,6 +103,7 @@ if (configEl && boxes.length) {
   // green button: the WhatsApp channel/group from admin, or share this post
   document.querySelectorAll('[data-whatsapp]').forEach((btn) => btn.addEventListener('click', () => {
     bump(btn);
+    trackShare();
     window.open(cfg.whatsappLink || shareUrl(), '_blank');
   }));
 }

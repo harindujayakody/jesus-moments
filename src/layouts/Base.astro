@@ -1,5 +1,7 @@
 ---
+import { env } from 'cloudflare:workers';
 import '../styles/global.css';
+import { loadSettings } from '../lib/settings.js';
 // preload the fonts the first screen uses, so text doesn't jump when they arrive
 import jost600 from '@fontsource/jost/files/jost-latin-600-normal.woff2?url';
 import poppins400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
@@ -21,6 +23,10 @@ const {
 const pageTitle = title ? `${title} · Jesus Moments` : 'Jesus Moments';
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
+// Google Analytics and ads code from /admin (the static 404 page is built ahead of time, so it has neither)
+const site = Astro.isPrerendered ? null : await loadSettings(env.DB).catch(() => null);
+const gaId = site?.ga_id || '';
+const adsCode = site?.ads_code || '';
 ---
 <!doctype html>
 <html lang="en">
@@ -47,6 +53,18 @@ const imageUrl = new URL(image, Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {[jost600, poppins400, poppins600].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script type="speculationrules" is:inline set:html={speculation} />
+    {gaId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    )}
+    {adsCode && <Fragment set:html={adsCode} />}
     <script is:inline>
       // js: images start hidden behind a skeleton and fade in on load (no-JS visitors just see them)
       document.documentElement.classList.add('js');
@@ -66,12 +84,13 @@ const imageUrl = new URL(image, Astro.site).href;
     <main><slot /></main>
     <footer class="foot">
       <div class="wrap">
-        <span>Jesus Moments</span>
-        <span>Scripture quotations from the King James Version.</span>
+        <p class="foot-love">Jesus Love you. 👋❤️ Share with your Friends.</p>
+        <p class="foot-small">Scripture quotations from the King James Version.</p>
       </div>
     </footer>
     <script>
       import '../scripts/bar.js';
+      import '../scripts/track.js';
       import '../scripts/amen.js';
     </script>
   </body>

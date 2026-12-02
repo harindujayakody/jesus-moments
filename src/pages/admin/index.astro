@@ -6,6 +6,7 @@ import '../../styles/global.css';
 import { checkPassword, makeSession, validSession, sessionCookie, clearCookie, readCookie, sameOrigin } from '../../lib/auth.js';
 import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS, youtubeId } from '../../lib/settings.js';
 import { uniqueSlug, media } from '../../lib/posts.js';
+import { loadStats } from '../../lib/stats.js';
 
 const password = env.ADMIN_PASSWORD;
 const url = new URL(Astro.request.url);
@@ -128,6 +129,7 @@ const posts = loggedIn
 const msgKey = url.searchParams.get('msg') ?? '';
 const msg = MSGS[msgKey] ?? '';
 const VIEWS = [
+  { id: 'dashboard', label: 'Dashboard', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { id: 'posts', label: 'Posts', icon: 'M4 5h16v14H4zM4 9h16M9 9v10' },
   { id: 'new', label: 'Add post', icon: 'M12 5v14M5 12h14' },
   { id: 'settings', label: 'Settings', icon: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6' },
@@ -137,7 +139,17 @@ const asked = url.searchParams.get('view') ?? '';
 const editPost = loggedIn && asked === 'edit'
   ? await env.DB.prepare('SELECT slug, title, quote, video, card_key, hero_key FROM posts WHERE slug = ?').bind(url.searchParams.get('slug') ?? '').first<Record<string, string | null>>()
   : null;
-const view = formError ? 'settings' : editPost ? 'edit' : VIEWS.some((v) => v.id === asked) ? asked : 'posts';
+const view = formError ? 'settings' : editPost ? 'edit' : VIEWS.some((v) => v.id === asked) ? asked : 'dashboard';
+// dashboard numbers (only loaded on that view)
+const stats = loggedIn && view === 'dashboard' ? await loadStats(env.DB) : null;
+const fmt = (n: number) => Number(n || 0).toLocaleString('en');
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+const countryName = (cc: string) => { try { return cc === 'XX' ? 'Unknown' : regions.of(cc) ?? cc; } catch { return cc; } };
+const weekday = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en', { weekday: 'short', timeZone: 'UTC' });
+const deltaNote = (a: number, b: number) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}% vs yesterday` : 'page views');
+const maxDay = Math.max(1, ...(stats?.week.map((d) => d.n) ?? [1]));
+const maxCountry = Math.max(1, stats?.countries[0]?.n ?? 1);
+const maxSource = Math.max(1, stats?.sources[0]?.n ?? 1);
 const totalAmens = posts.reduce((n, p) => n + p.amens, 0);
 const field = (key: string) => settings![key as keyof typeof settings];
 Astro.response.headers.set('cache-control', 'no-store');
@@ -197,6 +209,87 @@ Astro.response.headers.set('cache-control', 'no-store');
           <div class="admin-content">
             {msg && <p class={`notice ${msgKey === 'bad' ? 'is-error' : ''}`} role="status">{msg}</p>}
             {formError && <p class="notice is-error" role="alert">{formError}</p>}
+
+            {view === 'dashboard' && stats && (
+              <>
+                <div class="panel-head dash-head">
+                  <div>
+                    <h1>Dashboard</h1>
+                    <p class="muted">Traffic on miracle7.online · days in UTC</p>
+                  </div>
+                  <a class="btn-primary" href="/admin/?view=new">Add post</a>
+                </div>
+
+                <div class="stat-grid">
+                  {[
+                    { label: 'Today', value: stats.viewsToday, note: deltaNote(stats.viewsToday, stats.viewsYesterday) },
+                    { label: 'Yesterday', value: stats.viewsYesterday, note: 'page views' },
+                    { label: 'Last 7 days', value: stats.views7, note: `${fmt(Math.round(stats.views7 / 7))} a day on average` },
+                    { label: 'WhatsApp shares', value: stats.shares7, note: `${fmt(stats.sharesToday)} today · ${fmt(stats.sharesAll)} all time`, wa: true },
+                  ].map((c) => (
+                    <section class:list={['stat-card', { 'stat-wa': c.wa }]}>
+                      <h2>
+                        {c.wa && <svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>}
+                        {c.label}
+                      </h2>
+                      <p class="stat-value">{fmt(c.value)}</p>
+                      <p class="stat-note">{c.note}</p>
+                    </section>
+                  ))}
+                </div>
+
+                <section class="panel">
+                  <h2>Page views, last 7 days</h2>
+                  {/* simple bar chart; the tallest day fills the height */}
+                  <div class="chart" role="img" aria-label={stats.week.map((d) => `${weekday(d.day)} ${d.n}`).join(', ')}>
+                    {stats.week.map((d) => (
+                      <div class="chart-col">
+                        <span class="chart-n">{fmt(d.n)}</span>
+                        <span class="chart-bar" style={`height: ${Math.max(3, (d.n / maxDay) * 100)}%`}></span>
+                        <span class="chart-day">{weekday(d.day)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <div class="dash-grid">
+                  <section class="panel">
+                    <h2>Countries <small>last 7 days</small></h2>
+                    {stats.countries.length === 0 && <p class="muted">No visits yet. Counting starts now.</p>}
+                    <ul class="rank">
+                      {stats.countries.map((c) => (
+                        <li>
+                          {/^[A-Z]{2}$/.test(c.key) && c.key !== 'XX'
+                            ? <img class="rank-icon flag" src={`https://flagcdn.com/${c.key.toLowerCase()}.svg`} alt="" width="24" height="18" loading="lazy" />
+                            : <svg class="rank-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>}
+                          <span class="rank-name">{countryName(c.key)}</span>
+                          <span class="rank-n">{fmt(c.n)}</span>
+                          <span class="rank-bar" style={`--w: ${(c.n / maxCountry) * 100}%`}></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <section class="panel">
+                    <h2>Traffic sources <small>last 7 days</small></h2>
+                    {stats.sources.length === 0 && <p class="muted">No visits yet. Counting starts now.</p>}
+                    <ul class="rank">
+                      {stats.sources.map((s) => (
+                        <li>
+                          {s.key === 'direct'
+                            ? <svg class="rank-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            : s.key.includes('.')
+                              ? <img class="rank-icon" src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(s.key)}&sz=64`} alt="" width="20" height="20" loading="lazy" />
+                              : <svg class="rank-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>}
+                          <span class="rank-name">{s.key === 'direct' ? 'Direct / unknown' : s.key}</span>
+                          <span class="rank-n">{fmt(s.n)}</span>
+                          <span class="rank-bar" style={`--w: ${(s.n / maxSource) * 100}%`}></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </div>
+              </>
+            )}
 
             {view === 'posts' && (
               <section class="panel">
@@ -294,9 +387,9 @@ Astro.response.headers.set('cache-control', 'no-store');
                           {TEXTAREAS.includes(key)
                             ? <textarea name={key} rows={key === 'share_message' ? 7 : 2}>{field(key)}</textarea>
                             : <input name={key} value={field(key)}
-                                type={key === 'clicks' || key === 'reset_minutes' ? 'number' : key === 'redirect_url' || key === 'whatsapp_link' ? 'url' : 'text'}
-                                min={key === 'clicks' ? 1 : key === 'reset_minutes' ? 0 : undefined}
-                                max={key === 'clicks' ? 20 : key === 'reset_minutes' ? 10080 : undefined} />}
+                                type={key === 'clicks' || key === 'reset_seconds' ? 'number' : key === 'redirect_url' || key === 'whatsapp_link' ? 'url' : 'text'}
+                                min={key === 'clicks' ? 1 : key === 'reset_seconds' ? 0 : undefined}
+                                max={key === 'clicks' ? 20 : key === 'reset_seconds' ? 604800 : undefined} />}
                         </label>
                       ))}
                     </div>
