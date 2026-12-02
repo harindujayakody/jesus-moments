@@ -10,9 +10,8 @@ import { loadSettings } from '../../lib/settings.js';
 const slug = Astro.params.slug ?? '';
 const [post, others, settings] = await Promise.all([getPost(env.DB, slug), otherPosts(env.DB, slug), loadSettings(env.DB)]);
 if (!post) {
-  // the 404 page is static, so serve its file with a 404 status
-  const page = await env.ASSETS.fetch(new URL('/404.html', Astro.url));
-  return new Response(page.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  // deleted or mistyped post: send shared links to the home page (302, as a post could come back)
+  return Astro.redirect('/', 302);
 }
 
 // post image: the 16:9 set, or the card set if there is no 16:9 one
