@@ -5,7 +5,7 @@ import { env } from 'cloudflare:workers';
 import '../../styles/global.css';
 import { checkPassword, makeSession, validSession, sessionCookie, clearCookie, readCookie, sameOrigin } from '../../lib/auth.js';
 import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS } from '../../lib/settings.js';
-import { uniqueSlug } from '../../lib/posts.js';
+import { uniqueSlug, newShortId } from '../../lib/posts.js';
 import { SIZES, deleteImage, imageSet } from '../../lib/images.js';
 import { loadStats } from '../../lib/stats.js';
 import { allowed } from '../../lib/limit.js';
@@ -130,8 +130,11 @@ if (Astro.request.method === 'POST') {
         .bind(title, quote, keys.card, keys.hero, keys.og, slug).run();
       await Promise.all(replaced.map((k) => deleteImage(env.MEDIA, k, slug))); // old images, after the post points at the new ones
     } else {
-      await env.DB.prepare('INSERT INTO posts (slug, title, quote, card_key, hero_key, og_key) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(slug, title, quote, keys.card, keys.hero, keys.og).run();
+      // only 32,768 three-character ids, so pick one that isn't taken yet
+      let shortId = newShortId();
+      for (let i = 0; i < 20 && (await env.DB.prepare('SELECT 1 FROM posts WHERE short_id = ?').bind(shortId).first()); i++) shortId = newShortId();
+      await env.DB.prepare('INSERT INTO posts (slug, title, quote, card_key, hero_key, og_key, short_id) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(slug, title, quote, keys.card, keys.hero, keys.og, shortId).run();
     }
     return Response.json({ ok: true, slug });
   }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handleReact } from './react.js';
 import { checkPassword, makeSession, validSession, readCookie, sameOrigin } from './auth.js';
 import { cleanSettings, DEFAULTS, youtubeId } from './settings.js';
-import { slugify } from './posts.js';
+import { slugify, newShortId } from './posts.js';
 import { sourceOf, handleHit } from './stats.js';
 
 // ---------- Amen API (fake D1) ----------
@@ -131,4 +131,9 @@ test('hit endpoint records views, countries, sources and shares', async () => {
   assert.equal((await hit({ type: 'nope' })).status, 400);
   assert.equal((await handleHit(new Request('https://miracle7.online/api/hit'), db)).status, 405);
   assert.deepEqual(Object.fromEntries(rows), { 'view:': 2, 'country:LK': 1, 'source:google.com': 1, 'country:US': 1, 'share:': 1 });
+});
+test('short ids: 3 characters, no look-alikes, varied', () => {
+  const ids = Array.from({ length: 500 }, newShortId);
+  for (const id of ids) assert.match(id, /^[a-km-np-z2-9]{3}$/);
+  assert.ok(new Set(ids).size > 450);
 });

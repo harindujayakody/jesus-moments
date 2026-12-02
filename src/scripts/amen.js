@@ -56,7 +56,8 @@ if (configEl && boxes.length) {
 
   // WhatsApp share link with this post's message
   const shareUrl = () => {
-    const url = `${location.origin}/moments/${slug}/`;
+    // the short link (/amen/<id>) redirects to this post; posts without one use the full address
+    const url = cfg.shortId ? `${location.origin}/amen/${cfg.shortId}` : `${location.origin}/moments/${slug}/`;
     const text = cfg.shareMessage
       .replaceAll('{quote}', cfg.quote)
       .replaceAll('{reference}', cfg.reference)
