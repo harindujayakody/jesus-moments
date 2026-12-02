@@ -557,7 +557,7 @@ picture { display: contents; }
 }
 .xmas-text {
   font: 600 16px/1 var(--display); letter-spacing: 0.01em; white-space: nowrap;
-  background: linear-gradient(90deg, #b3202d, #d4373f 45%, #1f7a3c); -webkit-background-clip: text; background-clip: text; color: transparent;
+  color: #b3202d;
 }
 .sound-toggle {
   width: 34px; height: 34px; padding: 7px; flex: none; margin-left: 2px;
