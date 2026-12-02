@@ -11,6 +11,7 @@ export const DEFAULTS = {
     'Say Amen 🙏\n{url}\n*Share this Message to 5 People to get Good News Tomorrow!* ✝️💗\n\n🙏 _"{quote}"_\n_— {reference}_',
   ga_id: '', // Google Analytics Measurement ID, e.g. G-ABC123XYZ
   ads_code: '', // raw HTML placed in the <head> of public pages (e.g. an AdSense script)
+  xmas: 'on', // Christmas celebrations in December (header countdown, lights, snow, music): 'on' or 'off'
 };
 
 export const LABELS = {
@@ -23,6 +24,7 @@ export const LABELS = {
   whatsapp_link: ['Green button link (optional)', 'A WhatsApp channel or group link. Leave empty to share the post instead.'],
   share_message: ['WhatsApp message', '{url}, {quote} and {reference} are filled in. *bold*, _italic_.'],
   ga_id: ['Google Analytics ID', 'Your Measurement ID, e.g. G-ABC123XYZ. Leave empty to turn it off.'],
+  xmas: ['Christmas celebrations', 'Countdown to Christmas, Merry Christmas from the 25th, fairy lights, snow and soft Christmas music. Only shows in December.'],
   ads_code: ['Ads code (header)', 'Pasted as-is into the <head> of every public page, e.g. your AdSense script.'],
 };
 
@@ -30,9 +32,11 @@ export const LABELS = {
 export const GROUPS = [
   { title: 'Amen buttons', help: 'The blue button above the image, the red one below it, and the image itself.', keys: ['button_text', 'bottom_button_text', 'clicks', 'reset_seconds', 'redirect_url'], half: ['clicks', 'reset_seconds'] },
   { title: 'WhatsApp', help: 'The share message and the green button.', keys: ['whatsapp_button_text', 'whatsapp_link', 'share_message'], half: [] },
+  { title: 'Celebrations', help: 'Seasonal decorations on every public page.', keys: ['xmas'], half: [] },
   { title: 'Analytics & ads', help: 'Added to every public page (never to the admin).', keys: ['ga_id', 'ads_code'], half: [] },
 ];
 export const TEXTAREAS = ['share_message', 'ads_code'];
+export const SWITCHES = ['xmas']; // on/off checkboxes
 // Settings change rarely, so each worker keeps them for 30 seconds (one less database trip per page).
 // The admin reads them fresh; other pages may show a change up to 30 seconds late.
 let cached = null;
@@ -51,7 +55,7 @@ export function cleanSettings(form) {
   for (const key of Object.keys(DEFAULTS)) {
     const v = String(form.get(key) ?? '').replace(/\r\n?/g, '\n').trim(); // forms send textarea newlines as \r\n
     if (v.length > (key === 'ads_code' ? 10000 : 2000)) return { error: `${LABELS[key][0]} is too long.` };
-    values[key] = v;
+    values[key] = SWITCHES.includes(key) ? (v === 'on' ? 'on' : 'off') : v; // an unticked checkbox sends nothing
   }
   const clicks = Number(values.clicks);
   if (!Number.isInteger(clicks) || clicks < 1 || clicks > 20) return { error: 'Clicks must be a whole number from 1 to 20.' };

@@ -76,6 +76,10 @@ const form = (over) => { const f = new FormData(); for (const [k, v] of Object.e
 
 test('settings validation', () => {
   assert.ok(cleanSettings(form({})).values);
+  // Christmas switch: ticked sends 'on'; unticked sends nothing, which saves as 'off'
+  assert.equal(cleanSettings(form({ xmas: 'on' })).values.xmas, 'on');
+  const unticked = form({}); unticked.delete('xmas');
+  assert.equal(cleanSettings(unticked).values.xmas, 'off');
   assert.match(cleanSettings(form({ clicks: '0' })).error, /Clicks/);
   assert.match(cleanSettings(form({ clicks: '2.5' })).error, /Clicks/);
   assert.match(cleanSettings(form({ redirect_url: 'javascript:alert(1)' })).error, /Redirect/);
