@@ -1,0 +1,23 @@
+---
+// Responsive post image: AVIF (when available) and WebP in two sizes; the browser picks the best.
+import { imageSet } from '../lib/images.js';
+
+interface Props {
+  imageKey: string | null;
+  kind: 'card' | 'hero';
+  sizes: string;
+  alt?: string;
+  eager?: boolean;
+}
+const { imageKey, kind, sizes, alt = '', eager = false } = Astro.props;
+const set = imageSet(imageKey, kind);
+const [w, h] = kind === 'card' ? [900, 1350] : [1600, 900];
+---
+{set && (
+  <picture>
+    {set.sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+    <img src={set.src} alt={alt} width={w} height={h} sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async"
+      onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+  </picture>
+)}

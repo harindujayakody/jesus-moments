@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import Base from '../../layouts/Base.astro';
 import Reactions from '../../components/Reactions.astro';
 import Card from '../../components/Card.astro';
+import Picture from '../../components/Picture.astro';
 import { getPost, otherPosts, media } from '../../lib/posts.js';
 import { loadSettings } from '../../lib/settings.js';
 
@@ -14,7 +15,8 @@ if (!post) {
   return new Response(page.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-const hero = media(post.hero_key) ?? media(post.card_key);
+// post image: the 16:9 set, or the card set if there is no 16:9 one
+const [heroKey, heroKind] = post.hero_key ? [post.hero_key, 'hero' as const] : [post.card_key, 'card' as const];
 const og = media(post.og_key);
 // settings the Amen script needs; < is escaped so text can't close the <script> tag
 const config = JSON.stringify({
@@ -32,7 +34,8 @@ const config = JSON.stringify({
   title={post.title}
   description={`${post.quote} (${post.title})`}
   image={og ?? undefined}
-  imageSize={og ? [1200, 675] : undefined}>
+  imageSize={og ? [1200, 675] : undefined}
+  published={post.created_at}>
   <div class="wrap">
     <a class="back" href="/">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -44,14 +47,18 @@ const config = JSON.stringify({
         <Reactions slug={post.slug} text={settings.button_text} tone="blue" />
         {/* the image is also an Amen button (same clicks, redirect and WhatsApp share);
             its label is the saying (the photo carries the words) plus the button text */}
-        <button type="button" class:list={['post-hero', { 'post-hero-empty': !hero }]} data-amen-trigger
+        <button type="button" class:list={['post-hero', { 'post-hero-empty': !heroKey }]} data-amen-trigger
           aria-label={`${post.quote} ${settings.button_text.replace(/\*/g, '')}`}
           style={`view-transition-name: m-${post.slug}`}>
-          {hero
-            ? <img src={hero} alt="" width="1600" height="900" fetchpriority="high" onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+          {heroKey
+            ? <Picture imageKey={heroKey} kind={heroKind} sizes="(max-width: 760px) 100vw, 640px" eager />
             : <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/></svg>}
         </button>
         <Reactions slug={post.slug} text={settings.bottom_button_text} tone="red" whatsapp={settings.whatsapp_button_text} />
+        <figure class="saying">
+          <blockquote>“{post.quote}”</blockquote>
+          <figcaption>{post.title}</figcaption>
+        </figure>
       </article>
     </div>
     <script type="application/json" id="amen-config" set:html={config} />

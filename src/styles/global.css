@@ -158,7 +158,7 @@ main { flex: 1; padding-bottom: var(--s7); }
   box-shadow: 0 8px 20px -8px rgb(var(--btn-rgb) / 0.6);
   transition: transform 0.35s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.react.green { --btn: #128a44; --btn-press: #0d6e36; --btn-rgb: 18 138 68; } /* green, white text 4.6:1 */
+.react.green { --btn: #0f7a3c; --btn-press: #0b6330; --btn-rgb: 15 122 60; } /* green, white text 5.4:1 */
 .react.blue { --btn: #2563eb; --btn-press: #1d4fc4; --btn-rgb: 37 99 235; } /* blue, white text 5.2:1 */
 .react.wa { font-weight: 600; }
 .wa-icon { width: 1.25em; height: 1.25em; flex: none; } /* WhatsApp logo at text size */
@@ -237,6 +237,20 @@ main { flex: 1; padding-bottom: var(--s7); }
 .post-hero:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
 @keyframes reveal { from { clip-path: inset(8% 4% round var(--radius)); opacity: 0; } to { clip-path: inset(0 round var(--radius)); opacity: 1; } }
 @keyframes settle { from { transform: scale(1.08); } }
+/* <picture> wraps responsive images; let the <img> size itself to the tile or hero */
+picture { display: contents; }
+
+/* the saying under the buttons */
+.saying {
+  margin: 0; align-self: center; width: min(100%, 560px);
+  background: var(--card); border-radius: var(--radius);
+  padding: var(--s4) var(--s4) var(--s3);
+  text-align: center; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 1px 2px rgb(60 40 20 / 0.04), 0 8px 24px -12px rgb(60 40 20 / 0.12);
+}
+.saying blockquote { margin: 0; font: 400 20px/1.55 var(--text); color: var(--ink); text-wrap: pretty; }
+.saying figcaption { font: 600 15px/1 var(--display); color: var(--ink-soft); letter-spacing: 0.02em; }
+.saying figcaption::before { content: '— '; }
 .prose { max-width: 65ch; color: var(--ink); }
 .prose > * + * { margin-top: 1em; }
 .more { padding-top: var(--s6); }
@@ -262,6 +276,8 @@ main { flex: 1; padding-bottom: var(--s7); }
   .back { margin-top: 4px; }
   .post { gap: 12px; padding-top: 12px; }
   .post h1 { font-size: 28px; }
+  .saying { padding: var(--s3) var(--s2) var(--s2); }
+  .saying blockquote { font-size: 17px; }
   .post-hero { border-radius: 16px; }
 }
 /* ---------- admin ---------- */

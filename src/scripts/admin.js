@@ -63,9 +63,10 @@ form?.addEventListener('submit', async (e) => {
     data.set('title', f.title.value);
     data.set('quote', f.quote.value);
     // when editing, only newly picked images are sent; the others stay as they are
-    if (card) data.set('card', await crop(card, 900, 1350, 'image/webp'));
+    // each image in two sizes, so phones download the small one (the server stores them as a set)
+    if (card) for (const w of [450, 900]) data.set(`card_${w}`, await crop(card, w, w * 1.5, 'image/webp'));
     if (hero) {
-      data.set('hero', await crop(hero, 1600, 900, 'image/webp'));
+      for (const w of [800, 1600]) data.set(`hero_${w}`, await crop(hero, w, (w * 9) / 16, 'image/webp'));
       data.set('og', await crop(hero, 1200, 675, 'image/jpeg')); // share preview (JPEG for WhatsApp)
     }
     const res = await fetch('/admin/', { method: 'POST', body: data });
