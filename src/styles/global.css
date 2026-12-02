@@ -235,7 +235,8 @@ main { flex: 1; padding-bottom: var(--s7); }
 .post-hero:hover img { scale: 1.03; }
 .post-hero:active { scale: 0.99; }
 .post-hero:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
-@keyframes reveal { from { clip-path: inset(8% 4% round var(--radius)); opacity: 0; } to { clip-path: inset(0 round var(--radius)); opacity: 1; } }
+/* no opacity here: the post image is the page's main content and must paint at once */
+@keyframes reveal { from { clip-path: inset(8% 4% round var(--radius)); } to { clip-path: inset(0 round var(--radius)); } }
 @keyframes settle { from { transform: scale(1.08); } }
 /* <picture> wraps responsive images; let the <img> size itself to the tile or hero */
 picture { display: contents; }
@@ -461,6 +462,8 @@ picture { display: contents; }
 
 /* tiles rise in one after another */
 .tiles .tile { animation: tile-in 0.7s var(--ease) backwards; animation-delay: min(calc(var(--i, 0) * 55ms), 660ms); }
+/* the first cards on screen show immediately (no entrance, no fade): they are what the visitor sees first */
+.tiles .tile:has(img[loading='eager']) { animation: none; }
 @keyframes tile-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 
 /* ---------- skeletons ---------- */
@@ -473,7 +476,7 @@ picture { display: contents; }
   animation: shimmer 1.3s linear infinite;
 }
 .js .tile:has(img.in)::before, .js .post-hero:has(img.in)::before { display: none; }
-.js .tile img:not(.in), .js .post-hero img:not(.in) { opacity: 0; }
+.js .tile img:not(.in):not([loading='eager']), .js .post-hero img:not(.in):not([loading='eager']) { opacity: 0; }
 .post-hero img { position: relative; transition: opacity 0.6s var(--ease); }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 
