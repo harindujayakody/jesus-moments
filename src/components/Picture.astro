@@ -17,7 +17,6 @@ const [w, h] = kind === 'card' ? [900, 1350] : [1600, 900];
   <picture>
     {set.sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
     <img src={set.src} alt={alt} width={w} height={h} sizes={sizes}
-      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async"
-      onload="this.classList.add('in')" onerror="this.classList.add('in')" />
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
   </picture>
 )}

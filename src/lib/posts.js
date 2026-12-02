@@ -6,6 +6,10 @@ export function slugify(title) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'post';
 }
 
+// short share-link id: 3 characters (32,768 possible), no look-alikes (0/o, 1/l); 32 letters so every byte maps evenly
+const SHORT = 'abcdefghijkmnpqrstuvwxyz23456789';
+export const newShortId = () => [...crypto.getRandomValues(new Uint8Array(3))].map((b) => SHORT[b % 32]).join('');
+
 export async function uniqueSlug(db, title) {
   const base = slugify(title);
   for (let i = 1; i < 100; i++) {

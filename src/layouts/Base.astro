@@ -14,13 +14,15 @@ const speculation = JSON.stringify({
 
 // image: share image path or URL; defaults to the designed front-page card (public/og.jpg, 1200x630)
 // published: post date (D1 'YYYY-MM-DD HH:MM:SS', UTC) for article tags
-interface Props { title?: string; description?: string; image?: string; imageSize?: [number, number]; published?: string }
+// quote: the saying on a post page, for structured data
+interface Props { title?: string; description?: string; image?: string; imageSize?: [number, number]; published?: string; quote?: string }
 const {
   title,
   description = 'Sayings of Jesus and prayers. Read one, say Amen.',
   image = '/og.jpg',
   imageSize = [1200, 630],
   published,
+  quote,
 } = Astro.props;
 // one title format for the tab, search results and every share preview
 const pageTitle = `${title ?? 'Jesus Moments'} | ✝️ Say Amen`;
@@ -31,6 +33,19 @@ const imageUrl = new URL(image, Astro.site).href;
 const site = Astro.isPrerendered ? null : await loadSettings(env.DB).catch(() => null);
 const gaId = site?.ga_id || '';
 const adsCode = site?.ads_code || '';
+
+// structured data (schema.org JSON-LD); < is escaped so text can't close the <script> tag
+const home = new URL('/', Astro.site).href;
+const org = { '@type': 'Organization', '@id': `${home}#org`, name: 'Miracle Dome Inc.', url: home, logo: new URL('/favicon.svg', Astro.site).href };
+const website = { '@type': 'WebSite', '@id': `${home}#website`, name: 'Jesus Moments', url: home, inLanguage: 'en', publisher: { '@id': org['@id'] } };
+const page = quote
+  ? {
+      '@type': 'Quotation', '@id': `${pageUrl}#quote`, name: title, text: quote, url: pageUrl, image: imageUrl, inLanguage: 'en',
+      spokenByCharacter: { '@type': 'Person', name: 'Jesus' }, isPartOf: { '@id': website['@id'] }, publisher: { '@id': org['@id'] },
+      ...(publishedIso ? { datePublished: publishedIso } : {}),
+    }
+  : { '@type': 'WebPage', '@id': `${pageUrl}#page`, name: pageTitle, url: pageUrl, description, isPartOf: { '@id': website['@id'] } };
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, website, page] }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -63,6 +78,7 @@ const adsCode = site?.ads_code || '';
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {[jost600, poppins400, poppins600].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script type="speculationrules" is:inline set:html={speculation} />
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
     {gaId && (
       <>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
@@ -83,6 +99,11 @@ const adsCode = site?.ads_code || '';
     </script>
   </head>
   <body>
+    {/* images fade in once loaded; one listener instead of onload attributes (which a strict CSP blocks) */}
+    <script is:inline>
+      // on document, not window: image load events never reach window
+      for (const type of ['load', 'error']) document.addEventListener(type, (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('in'); }, true);
+    </script>
     <header class="bar">
       <div class="wrap">
         <a class="brand" href="/">

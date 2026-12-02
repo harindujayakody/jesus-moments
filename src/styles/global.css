@@ -231,9 +231,19 @@ main { flex: 1; padding-bottom: var(--s7); }
 /* shown only when a post has no photo yet */
 .post-hero-empty { display: grid; place-items: center; color: #dccbb5; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: settle 1.6s var(--ease) both; transition: scale 0.6s var(--ease); }
-.post-hero:hover img { scale: 1.03; }
-.post-hero:active { scale: 0.99; }
+.post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: settle 1.6s var(--ease) both; transition: scale 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease; }
+/* hover: the card lifts a little and the photo slowly drifts closer; press: it sinks back like a button.
+   scale/translate (not transform) so these never fight the reveal animation */
+.post-hero {
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 10px 24px -16px rgb(60 40 20 / 0.25);
+}
+@media (hover: hover) {
+  .post-hero:hover { translate: 0 -4px; box-shadow: 0 2px 4px rgb(60 40 20 / 0.06), 0 24px 44px -20px rgb(60 40 20 / 0.4); }
+  .post-hero:hover img { scale: 1.06; filter: saturate(1.08) brightness(1.03); }
+}
+.post-hero:active { translate: 0 1px; scale: 0.985; box-shadow: 0 1px 2px rgb(60 40 20 / 0.08), 0 6px 14px -10px rgb(60 40 20 / 0.3); transition-duration: 0.15s; }
+.post-hero:active img { scale: 1.02; transition-duration: 0.3s; }
 .post-hero:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
 /* no opacity here: the post image is the page's main content and must paint at once */
 @keyframes reveal { from { clip-path: inset(8% 4% round var(--radius)); } to { clip-path: inset(0 round var(--radius)); } }
