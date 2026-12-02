@@ -2,6 +2,8 @@
 // Browsers only allow sound once the visitor has tapped, clicked or pressed a key, so we try right
 // away (some browsers allow it on sites people visit often) and again on the first interaction.
 // Web Audio, not <audio loop>: an mp3 in an <audio> tag leaves a small gap at every loop.
+import { season } from './season.js';
+
 const MUSIC_VOLUME = 0.16; // background only: well under speech level
 const WRITING_VOLUME = 0.32;
 const store = {
@@ -26,7 +28,7 @@ const load = (name) => (buffers[name] ??= fetch(`/audio/${name}.mp3`)
   .catch(() => null));
 
 async function startMusic() {
-  if (!on || music || !context()) return;
+  if (!on || music || season() === 'off' || !context()) return; // Christmas music only in the season
   const buffer = await load('christmas');
   if (!buffer || music || !on) return;
   const gain = ctx.createGain();
