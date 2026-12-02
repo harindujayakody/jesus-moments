@@ -487,7 +487,8 @@ picture { display: contents; }
 }
 .js .tile:has(img.in)::before, .js .post-hero:has(img.in)::before { display: none; }
 .js .tile img:not(.in):not([loading='eager']), .js .post-hero img:not(.in):not([loading='eager']) { opacity: 0; }
-.post-hero img { position: relative; transition: opacity 0.6s var(--ease); }
+/* keep the hover zoom's transitions here too: a later transition replaces the earlier one, it doesn't add to it */
+.post-hero img { position: relative; transition: opacity 0.6s var(--ease), scale 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 
 /* related posts: 4 small tiles on desktop, 2 x 2 on phones */
