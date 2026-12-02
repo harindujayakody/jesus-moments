@@ -628,3 +628,17 @@ picture { display: contents; }
 @media (max-width: 360px) {
   .cd:last-child { display: none; } /* very small phones: days, hours, minutes */
 }
+/* admin on/off switch */
+.fields .switch-row { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s3); cursor: pointer; }
+.fields .switch-row span { display: flex; flex-direction: column; gap: 6px; }
+.fields input.switch {
+  appearance: none; flex: none; width: 52px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 999px;
+  background: #d8cdbf; position: relative; cursor: pointer; transition: background 0.2s ease;
+}
+.fields input.switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 0.25s var(--ease);
+}
+.fields input.switch:checked { background: #1f7a3c; }
+.fields input.switch:checked::after { translate: 22px 0; }
+.fields input.switch:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }

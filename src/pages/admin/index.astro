@@ -4,7 +4,7 @@
 import { env } from 'cloudflare:workers';
 import '../../styles/global.css';
 import { checkPassword, makeSession, validSession, sessionCookie, clearCookie, readCookie, sameOrigin } from '../../lib/auth.js';
-import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS } from '../../lib/settings.js';
+import { loadSettings, cleanSettings, LABELS, GROUPS, TEXTAREAS, SWITCHES } from '../../lib/settings.js';
 import { uniqueSlug, newShortId } from '../../lib/posts.js';
 import { SIZES, deleteImage, imageSet } from '../../lib/images.js';
 import { loadStats } from '../../lib/stats.js';
@@ -401,7 +401,12 @@ Astro.response.headers.set('cache-control', 'no-store');
                       <p class="muted">{g.help}</p>
                     </div>
                     <div class="fields grid-2">
-                      {g.keys.map((key) => (
+                      {g.keys.map((key) => SWITCHES.includes(key) ? (
+                        <label class="full switch-row">
+                          <span>{LABELS[key as keyof typeof LABELS][0]}<small>{LABELS[key as keyof typeof LABELS][1]}</small></span>
+                          <input type="checkbox" class="switch" name={key} value="on" checked={field(key) === 'on'} />
+                        </label>
+                      ) : (
                         <label class={g.half.includes(key) ? 'half' : 'full'}>{LABELS[key as keyof typeof LABELS][0]}
                           {LABELS[key as keyof typeof LABELS][1] && <small>{LABELS[key as keyof typeof LABELS][1]}</small>}
                           {TEXTAREAS.includes(key)
